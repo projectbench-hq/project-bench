@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Bench</title>
+<meta name="description" content="Project Bench: an engineering community and marketplace for students and makers. Share builds, ask technical questions, find parts and get custom parts made.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13171c);--panel:light-dark(#f4f6f9,#1b2027);--line:light-dark(#d9dee6,#2c333d);--ink:light-dark(#0f2240,#e7ecf3);--mute:light-dark(#52627a,#9aa7b8);--teal:light-dark(#0b7a77,#3cc3be);--tealbg:light-dark(#e3f3f2,#163633);--amber:light-dark(#8a5300,#f0b04a);--amberbg:light-dark(#fff3dc,#3a2c12);--red:light-dark(#b42318,#ff7a6e);--redbg:light-dark(#fde8e6,#3c1a17);--navy:#0f2240}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}h1{font-size:clamp(26px,4vw,36px)}h2{font-size:21px}h3{font-size:17px}
+a{color:var(--teal)}img{max-width:100%;border-radius:10px}
+button,.btn,select,input,textarea{font:inherit;font-size:16px}
+button,.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:500}
+button.pri,.btn.pri{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#071a19)}
+button.sm,.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+button.danger{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;flex:none}
+textarea{min-height:90px}
+label{display:block;font-weight:500;margin:10px 0 4px}
+label.inline{display:flex;gap:8px;align-items:center;font-weight:400}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.tag.t{background:var(--tealbg);border-color:transparent;color:var(--teal);font-weight:600}
+.tag.a{background:var(--amberbg);border-color:transparent;color:var(--amber);font-weight:600}
+.tag.r{background:var(--redbg);border-color:transparent;color:var(--red);font-weight:600}
+.money{font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:12px 0}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;flex:none}
+.tabs button[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-weight:700}
+.chip{min-height:36px;border-radius:99px;font-size:14px}.chip[aria-pressed=true]{background:var(--tealbg);border-color:var(--teal);color:var(--teal);font-weight:600}
+.note{padding:10px 12px;border-radius:8px;background:var(--amberbg);color:var(--amber);font-size:14px}
+.note.err{background:var(--redbg);color:var(--red)}.note.ok{background:var(--tealbg);color:var(--teal)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mute)}
+details{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:8px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px 12px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.side{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 340px}@media(max-width:900px){.side{grid-template-columns:minmax(0,1fr)}}
+.diff{background:var(--amberbg)}
+.steps{display:flex;flex-wrap:wrap;gap:6px}.steps span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}.steps span.on{background:var(--teal);color:light-dark(#fff,#071a19);border-color:var(--teal)}
+.pill-public{background:var(--amberbg);color:var(--amber);font-size:13px;padding:2px 8px;border-radius:99px;font-weight:600}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;gap:10px;align-items:center;min-height:62px}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;flex:none}
+#hsearch{flex:1;display:flex}#hsearch input{border-radius:99px;padding-inline:16px}
+nav.desk{display:flex;gap:2px}nav.desk a{padding:8px 9px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
+nav a[aria-current=page]{background:var(--tealbg);color:var(--teal)}
+.count{background:var(--teal);color:light-dark(#fff,#071a19);border-radius:99px;font-size:12px;padding:0 6px;margin-left:3px}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;font-size:12px;color:var(--mute);text-decoration:none;gap:2px;border-radius:0}
+nav.bottom a[aria-current=page]{color:var(--teal);font-weight:700;background:none}
+.mobonly{display:none}
+@media(max-width:980px){nav.desk{display:none}nav.bottom{display:flex}.mobonly{display:inline-flex}#hsearch{display:none}}
+@media(min-width:981px){body{padding-bottom:0}}
+#beta{background:var(--navy);color:#dce6f3;font-size:14px;padding:6px 0}
+main{padding-block:18px 40px;min-height:60vh}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;margin-bottom:18px;background:linear-gradient(160deg,#16314f,#0b1a2e);color:#fff;border-radius:16px;padding:clamp(18px,3vw,36px)}
+.hero h1{color:#fff;font-size:clamp(28px,4.5vw,46px);line-height:1.05}.hero p{color:#c9d6e8}
+.hero input{background:#fff;color:#0f2240;border:0}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px}}
+.feedcard{display:flex;flex-direction:column;gap:8px}
+.kind{font-size:13px;font-weight:700;color:var(--mute)}
+.buyrow{border-top:1px dashed var(--line);padding-top:8px}
+.list>*+*{margin-top:10px}
+.chat{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:min(62vh,560px)}
+.chat .log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.chat form{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px}
+.msg .who{font-weight:600;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(520px,92vw);padding:20px}
+dialog::backdrop{background:rgba(5,12,24,.5)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:50;display:none;max-width:90vw}
+footer{background:var(--navy);color:#c9d6e8;padding:28px 0 36px;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px}footer a{color:#e6eef8}
+</style>
+</head>
+<body>
+<div id="beta"><div class="wrap">Community beta • Adults 18+ • Checkout is not open yet — no payments are taken on Project Bench.</div></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#home" aria-label="Project Bench home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="16" width="26" height="5" rx="1.5" fill="var(--ink)"/><rect x="6" y="21" width="3" height="7" fill="var(--ink)"/><rect x="21" y="21" width="3" height="7" fill="var(--ink)"/><circle cx="11" cy="10" r="5" fill="none" stroke="var(--teal)" stroke-width="3"/><path d="M15 6l9-3v8l-9-1" fill="var(--teal)"/></svg>Project Bench</a>
+  <form id="hsearch" role="search"><input id="hq" type="search" aria-label="Search" placeholder="Search parts, projects, makers or questions"></form>
+  <nav class="desk" aria-label="Main"><a href="#shop">Shop</a><a href="#make">Get it made</a><a href="#community">Community</a><a href="#create">Create</a><a href="#saved">Saved</a><a href="#inbox">Inbox</a><a href="#me" id="menav">Sign in</a></nav>
+  <span style="flex:1" class="mobonly"></span>
+  <a class="btn mobonly sm" href="#search">Search</a><a class="btn mobonly sm" href="#saved">Saved</a><a class="btn mobonly sm" href="#inbox">Inbox</a>
+</div></header>
+<nav class="bottom" aria-label="Main mobile"><a href="#home">⌂<span>Home</span></a><a href="#shop">▦<span>Shop</span></a><a href="#create">＋<span>Create</span></a><a href="#community">◎<span>Community</span></a><a href="#me">●<span id="menav2">Profile</span></a></nav>
+<main id="main" class="wrap" tabindex="-1"><p>Loading Project Bench…</p></main>
+<footer><div class="wrap">
+  <a href="#about">About</a><a href="#about">How it works</a><a href="#help">Help</a><a href="#policies">Community guidelines</a><a href="#policies">Product safety</a><a href="#policies">Terms</a><a href="#policies">Privacy</a><a href="#policies">Intellectual property</a><a href="#help">Report a concern</a>
+  <span style="flex-basis:100%">Project Bench is a working name. Community beta. Sellers are independent and not verified by Project Bench.</span>
+</div></footer>
+<dialog id="dlg"><div id="dlgb"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+/* ===== configuration (public values; the anon key is meant to be public) ===== */
+const SUPABASE_URL='https://umxphgpehzpqpzlrscga.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVteHBoZ3BlaHpwcXB6bHJzY2dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjU2NjQsImV4cCI6MjExMzM0MTY2NH0.KaJfUrMZuRF5i-eq1hPGjzLySpGysT8UU0fdo8NYMv8';
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=c=>c==null?'—':'$'+(c%100===0?c/100:(c/100).toFixed(2));
+const cents=v=>{const n=parseFloat(String(v).replace(/[$,]/g,''));return isFinite(n)?Math.round(n*100):null};
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('bench.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('bench.'+k,JSON.stringify(v))}catch(e){}}};
+const FEE_BPS=400;
+const DEPTS=['Boards & kits','Motors & motion','Sensors & modules','Wires & connectors','Printer supplies & spares','Printed parts','Mechanical parts','Kits & small builds','Digital designs','Custom work'];
+const KINDS=['Physical part','Digital file','Custom service','Complete kit'];
+const CONDS=['New','Used','Refurbished','Parts only'];
+const REGIONS=[['US','United States'],['CA','Canada'],['UK','United Kingdom'],['EU','European Union'],['IN','India'],['AU','Australia'],['WW','Worldwide']];
+const INTERESTS=['Robotic hands','Arduino & ESP32','3D printing','CAD & design','Motors & motion','Wires & connectors','Model wings','Mechatronics','Robotics','First projects'];
+const HUBS=[
+ {slug:'global',name:'Global',about:'One public room across every discipline.',hidden:true},
+ {slug:'ask-a-builder',name:'Ask a builder',about:'General technical questions across disciplines.'},
+ {slug:'first-projects',name:'First projects',about:'No question too basic.'},
+ {slug:'mechatronics',name:'Mechatronics',about:'Where mechanics, electronics and code meet.'},
+ {slug:'robotics',name:'Robotics',about:'Robots of every size that fit on a bench.'},
+ {slug:'robotic-hands',name:'Robotic hands',about:'Tabletop hands, grippers and finger mechanisms. Demonstrators only — no clinical advice.'},
+ {slug:'arduino-esp32',name:'Arduino & ESP32',about:'Boards, pinouts, libraries and power.'},
+ {slug:'3d-printing',name:'3D printing',about:'Printers, materials, tolerances and print-to-order.'},
+ {slug:'cad-design',name:'CAD & design',about:'Modelling, drawings, file formats and design reviews.'},
+ {slug:'motors-motion',name:'Motors & motion',about:'Servos, steppers, gearmotors and drivers.'},
+ {slug:'wires-connectors',name:'Wires & connectors',about:'Pitch, pin mapping, crimping and connector families.'},
+ {slug:'model-wings',name:'Model wings',about:'Ribs, spars and display-model wings.'},
+ {slug:'mechanical-engineering',name:'Mechanical engineering',about:'Statics, mechanisms, materials and manufacturing.'},
+ {slug:'electrical-engineering',name:'Electrical engineering',about:'Circuits, power and signals.'},
+ {slug:'computer-engineering',name:'Computer engineering',about:'Embedded systems, firmware and hardware design.'},
+ {slug:'independent-inventors',name:'Independent inventors',about:'Prototypes, patents questions (no legal advice) and finding makers.'}
+];
+const hubName=s=>HUBS.find(h=>h.slug===s)?.name||s;
+const REASONS=['Spam','Scam','Unsafe product','Harassment','Hate','Personal data','Exploitation','Counterfeit','Infringement','Misleading specifications','Other'];
+
+/* ===== not configured ===== */
+if(SUPABASE_URL.startsWith('__')||!window.supabase){
+ $('#main').innerHTML=`<h1>Project Bench is being set up</h1><p>The database connection is not configured yet${window.supabase?'':' (or the connection library could not load — check your internet connection and reload)'}.</p>`;
+ throw new Error('not configured');
+}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+
+/* ===== session state ===== */
+let ME=null;            /* {id,email,profile} */
+let P={};               /* profile cache id -> profile */
+let SAVES=new Set(),BLOCKS=new Set(),FOLLOWS=new Set();
+let cleanups=[];
+let tab={};
+let recovering=false;
+
+async function loadProfiles(ids){
+ const need=[...new Set(ids.filter(x=>x&&!P[x]))];if(!need.length)return;
+ const {data}=await sb.from('profiles').select('id,handle,display_name,privacy,contact,pinned,is_mod,created_at').in('id',need);
+ (data||[]).forEach(p=>P[p.id]=p);
+}
+async function refreshMe(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){ME=null;SAVES=new Set();BLOCKS=new Set();FOLLOWS=new Set();return}
+ const {data:prof}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+ ME={id:session.user.id,email:session.user.email,profile:prof};if(prof)P[prof.id]=prof;
+ if(prof){
+  const [s,b,f]=await Promise.all([sb.from('saves').select('target_id'),sb.from('blocks').select('blocked'),sb.from('follows').select('followee').eq('follower',ME.id)]);
+  SAVES=new Set((s.data||[]).map(x=>x.target_id));BLOCKS=new Set((b.data||[]).map(x=>x.blocked));FOLLOWS=new Set((f.data||[]).map(x=>x.followee));
+ }
+}
+const signedIn=()=>!!(ME&&ME.profile);
+const isMod=()=>!!(ME&&ME.profile&&ME.profile.is_mod);
+function needSignIn(msg){if(signedIn())return false;if(ME&&!ME.profile){go('welcome');return true}toast(msg||'Sign in or join free to do that.');go('signin');return true}
+
+/* ===== UI primitives ===== */
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800)}
+function fail(e){console.error(e);toast(e?.message?friendly(e.message):'Something went wrong. Please try again.')}
+function friendly(m){if(/row-level security|permission denied/i.test(m))return 'That is not allowed for your account.';if(/duplicate key.*handle/i.test(m))return 'That username is taken.';if(/duplicate key/i.test(m))return 'Already done.';if(/Failed to fetch|NetworkError/i.test(m))return 'You seem to be offline. Nothing was lost — try again.';return m}
+function dialog(html,onOk,okLabel='Confirm'){
+ $('#dlgb').innerHTML=html+`<div class="row" style="margin-top:16px;justify-content:flex-end"><button type="button" id="dlgc">${onOk?'Cancel':'Close'}</button>${onOk?`<button type="button" class="pri" id="dlgo">${esc(okLabel)}</button>`:''}</div>`;
+ const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}
+ $('#dlgc').onclick=()=>d.close();if(onOk)$('#dlgo').onclick=async()=>{const r=await onOk();if(r!==false)d.close()};
+}
+const who=id=>{const p=P[id];return p?`<a href="#u-${esc(p.handle)}">@${esc(p.handle)}</a>`:'<span class="mute">a member</span>'};
+const tagList=a=>(a||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(' ');
+const imgUrl=path=>path?sb.storage.from('images').getPublicUrl(path).data.publicUrl:'';
+const tabs=(k,list,cur)=>`<div class="tabs" role="tablist">${list.map(x=>`<button role="tab" type="button" aria-selected="${x===cur}" data-act="tab" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+const empty=(msg,cta='')=>`<div class="empty"><p style="margin:0 0 10px">${msg}</p>${cta}</div>`;
+const regionName=k=>REGIONS.find(r=>r[0]===k)?.[1]||k;
+const myRegion=()=>ls.get('region','US');
+const shipsTo=l=>l.kind!=='Physical part'&&l.kind!=='Complete kit'||l.ships_to.includes('WW')||l.ships_to.includes(myRegion());
+
+async function resizeImage(file,max=1280){
+ if(!file)return null;if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Please choose a JPEG, PNG or WebP image.');
+ if(file.size>12e6)throw new Error('That image is too large (over 12 MB).');
+ const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Could not read that image.'));i.src=url});
+ const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))}finally{URL.revokeObjectURL(url)}  /* re-encoding drops location metadata */
+}
+async function upload(bucket,file){
+ const blob=await resizeImage(file);if(!blob)return null;
+ const path=`${ME.id}/${crypto.randomUUID()}.jpg`;
+ const {error}=await sb.storage.from(bucket).upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return path;
+}
+
+/* ===== search ===== */
+const FIX={arduno:'arduino',ardiuno:'arduino',ardunio:'arduino',sevo:'servo',servoes:'servo',connecter:'connector',sensers:'sensor',jumpper:'jumper'};
+const SYN={wire:['cable','lead'],cable:['lead','wire','jumper'],lead:['cable'],print:['printed','print to order','custom'],joint:['finger'],board:['controller'],controller:['board'],hand:['finger'],rib:['wing']};
+const STOP=new Set('i need just the a an for someone this some small my of to me with please any'.split(' '));
+function norm(q){let s=String(q||'').toLowerCase().replace(/[‐–—]/g,'-').replace(/(\d)\s*(mm|cm|v|g|rpm)\b/g,'$1 $2').replace(/(\d+)\s*-?\s*pin\b/g,'$1 pin').replace(/esp\s*32/g,'esp32');
+ return s.split(/[^a-z0-9.²]+/).filter(Boolean).map(w=>FIX[w]||w).map(w=>/^\d/.test(w)||w.length<4||/ss$/.test(w)?w:w.replace(/s$/,''))}
+function score(q,text){
+ let toks=norm(q);const neg=[];toks.forEach((w,i)=>{if((w==='without'||w==='no')&&toks[i+1])neg.push(toks[i+1])});toks=toks.filter(w=>!STOP.has(w)&&!neg.includes(w)&&w!=='without');
+ const hay=' '+norm(text).join(' ')+' ';let sc=0;
+ for(const w of toks){if(/^\d+\.\d+$/.test(w)){if(hay.includes(' '+w+' '))sc+=4;else return 0;continue}
+  if(hay.includes(' '+w+' '))sc+=2;else if((SYN[w]||[]).some(x=>hay.includes(' '+x+' ')))sc+=1}
+ if(neg.length&&neg.every(n=>hay.includes(' without '+n)||hay.includes(' no '+n)||hay.includes(' not included')))sc+=3;
+ return sc;
+}
+function rank(q,arr,f){const r=arr.map(x=>({x,s:score(q,f(x))})).filter(a=>a.s>=2).sort((a,b)=>b.s-a.s);const top=r[0]?.s||0;return r.filter(a=>a.s>=top/2).map(a=>a.x)}
+const listingText=l=>[l.title,l.dept,l.kind,l.part_no,l.description,Object.entries(l.specs||{}).flat().join(' ')].join(' ');
+
+/* ===== cards ===== */
+function listingCard(l){
+ const sv=SAVES.has(l.id);const cmp=ls.get('compare',[]).includes(l.id);
+ return `<article class="card feedcard"><div class="kind">For sale · ${who(l.seller)}</div>
+ ${l.image_path?`<img src="${esc(imgUrl(l.image_path))}" alt="" loading="lazy" style="aspect-ratio:4/3;object-fit:cover">`:''}
+ <h3 style="margin:0"><a href="#item-${l.id}">${esc(l.title)}</a></h3>
+ <div class="row"><span class="tag t">${esc(l.kind)}</span>${l.condition!=='New'?`<span class="tag a">${esc(l.condition)}</span>`:''}${l.stock===0?'<span class="tag r">Out of stock</span>':''}${l.pack>1?`<span class="tag">Pack of ${l.pack}</span>`:''}${l.status==='review'?'<span class="tag a">In review</span>':''}</div>
+ ${l.part_no?`<div class="small mute">Part no. <b>${esc(l.part_no)}</b></div>`:''}
+ <div class="row buyrow"><span class="money">${l.kind==='Custom service'?'From ':''}${money(l.price_cents)}</span><span class="small mute">${l.kind==='Digital file'?'Download — nothing ships':shipsTo(l)?'Ships to '+esc(regionName(myRegion())):'Does not ship to '+esc(regionName(myRegion()))}</span><span style="flex:1"></span>
+ <button class="sm" data-act="save" data-type="listing" data-id="${l.id}" aria-pressed="${sv}">${sv?'Saved':'Save'}</button>
+ <label class="inline small" style="margin:0"><input type="checkbox" data-cmp="${l.id}" ${cmp?'checked':''}> Compare</label>
+ <a class="btn sm pri" href="#item-${l.id}">View item</a></div></article>`;
+}
+function postCard(p,first){
+ const sv=SAVES.has(p.id);const parts=Array.isArray(p.parts)?p.parts:[];
+ const est=parts.reduce((a,l)=>a+(l.unit_cents==null?0:l.unit_cents*l.qty),0),miss=parts.filter(l=>l.unit_cents==null).length;
+ return `<article class="card feedcard"><div class="kind">${p.kind==='project'?'Project':p.kind==='update'?'Build update':'Post'} · ${who(p.author)} · ${ago(p.created_at)} ${first?'<span class="tag t">New builder</span>':''}</div>
+ ${p.image_path?`<a href="#post-${p.id}"><img src="${esc(imgUrl(p.image_path))}" alt="${esc(p.title||'Photo')}" loading="lazy" style="aspect-ratio:4/3;object-fit:cover;width:100%"></a>`:''}
+ ${p.title?`<h3 style="margin:0"><a href="#post-${p.id}">${esc(p.title)}</a></h3>`:''}
+ <p style="margin:0;white-space:pre-line">${esc(p.caption.length>280?p.caption.slice(0,280)+'…':p.caption)}</p><div>${tagList(p.tags)}</div>
+ ${parts.length?`<a href="#post-${p.id}"><b>${parts.length} parts groups • ${money(est)} estimated${miss?' (price missing for '+miss+')':''}</b> • Before delivery and tax</a>`:''}
+ <div class="row"><button class="sm" data-act="save" data-type="post" data-id="${p.id}" aria-pressed="${sv}">${sv?(p.kind==='project'?'Saved to build':'Saved'):(p.kind==='project'?'Save to build':'Save')}</button><a class="btn sm" href="#post-${p.id}">${parts.length?'Parts and cost':'Open'}</a><button class="sm" data-act="share" data-h="post-${p.id}">Share</button><button class="sm" data-act="report" data-kind="post" data-id="${p.id}">Report</button></div></article>`;
+}
+function questionCard(q,n){
+ const st={'Solved':'t','Answered':'t','Needs details':'a','Open':''}[q.status];
+ return `<article class="card feedcard"><div class="kind">Question · ${who(q.author)} · ${ago(q.created_at)}</div><h3 style="margin:0"><a href="#question-${q.id}">${esc(q.title)}</a></h3><div class="row"><span class="tag ${st}">${esc(q.status)}</span><span class="small mute">${esc(hubName(q.hub))}${n!=null?' · '+n+' replies':''}</span></div></article>`;
+}
+function requestCard(r){
+ return `<article class="card feedcard"><div class="kind">Custom request · ${who(r.author)} · ${ago(r.created_at)}</div><h3 style="margin:0"><a href="#request-${r.id}">${esc(r.title)}</a></h3><div class="small">Qty ${esc(r.qty||'?')} · ${esc(r.material||'No preference')} · budget ${esc(r.budget||'not set')}</div><div class="row"><span class="tag ${r.status==='accepted'?'t':''}">${esc(r.status)}</span><span class="tag">Revision ${r.rev}</span>${r.file_path?'':'<span class="tag">No file</span>'}</div></article>`;
+}
+
+/* ===== views ===== */
+const V={};
+
+V.home=async()=>{
+ const t=tab.home||'Latest';const ints=ls.get('interests',[]);
+ const [po,li,qu,rq,fp]=await Promise.all([
+  sb.from('posts').select('*').order('created_at',{ascending:false}).limit(60),
+  sb.from('listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(30),
+  sb.from('questions').select('*').order('created_at',{ascending:false}).limit(10),
+  sb.from('requests').select('*').eq('visibility','public').in('status',['open','quoted']).order('created_at',{ascending:false}).limit(6),
+  sb.from('first_posts').select('id').limit(500)]);
+ const posts=(po.data||[]).filter(p=>!BLOCKS.has(p.author)),firsts=new Set((fp.data||[]).map(x=>x.id));
+ await loadProfiles([...posts.map(p=>p.author),...(li.data||[]).map(l=>l.seller),...(qu.data||[]).map(q=>q.author),...(rq.data||[]).map(r=>r.author)]);
+ let items=[];
+ if(t==='Following')items=posts.filter(p=>FOLLOWS.has(p.author)).map(p=>({p}));
+ else if(t==='New builders')items=posts.filter(p=>firsts.has(p.id)).map(p=>({p}));
+ else if(t==='Saved to build')items=posts.filter(p=>SAVES.has(p.id)).map(p=>({p})).concat((li.data||[]).filter(l=>SAVES.has(l.id)).map(l=>({l})));
+ else if(t==='For you'){
+  const match=x=>(x.tags||[]).filter(g=>ints.includes(g)).length;
+  const ranked=posts.slice().sort((a,b)=>(match(b)*3-match(a)*3)||(new Date(b.created_at)-new Date(a.created_at)));
+  const nb=ranked.find(p=>firsts.has(p.id));const rest=ranked.filter(p=>p!==nb);if(nb)rest.splice(1,0,nb);
+  const lst=(li.data||[]).filter(l=>ints.some(i=>(l.dept+' '+l.title).toLowerCase().includes(i.toLowerCase().split(/ & | /)[0])));
+  let k=0;rest.forEach((p,i)=>{items.push({p});if(!ls.get('projectsOnly',false)&&(i+1)%3===0&&lst[k])items.push({l:lst[k++]})});
+ } else {
+  const all=[...posts.map(p=>({p,t:p.created_at})),...(qu.data||[]).map(q=>({q,t:q.created_at})),...(rq.data||[]).map(r=>({r,t:r.created_at}))];
+  if(!ls.get('projectsOnly',false))(li.data||[]).forEach(l=>all.push({l,t:l.created_at}));
+  items=all.sort((a,b)=>new Date(b.t)-new Date(a.t));
+ }
+ const html=items.map(x=>x.l?listingCard(x.l):x.q?questionCard(x.q):x.r?requestCard(x.r):postCard(x.p,firsts.has(x.p.id))).join('');
+ return `<section class="hero"><div><h1>See how it works. Find what you need. Get it made.</h1><p>A community for engineering students and makers: share builds, ask technical questions, find exact parts and get custom parts made by other builders.</p>
+ <form id="whatform" class="row" style="flex-wrap:nowrap"><label for="what" class="sr">What are you building?</label><input id="what" placeholder="What are you building?"><button class="pri" type="submit">Search</button></form>
+ <div class="row" style="margin-top:10px"><a class="btn pri" href="#make">Get it made</a><a class="btn" href="#create" style="background:transparent;color:#fff;border-color:#4a6286">Share a build</a><a class="btn" href="#community" style="background:transparent;color:#fff;border-color:#4a6286">Ask a builder</a></div></div>
+ <svg viewBox="0 0 320 200" role="img" aria-label="Drawing of a robotic hand with replaceable finger joints on a workbench"><rect x="0" y="150" width="320" height="50" fill="#22324a"/><ellipse cx="160" cy="152" rx="90" ry="8" fill="#0a1424" opacity=".6"/><rect x="110" y="118" width="100" height="34" rx="6" fill="#ccd6e4"/>${[0,1,2,3,4].map(i=>`<rect x="${117+i*19}" y="128" width="14" height="20" rx="2" fill="#1e7bd0"/>`).join('')}<path d="M118 118 q-4 -28 6 -40 h70 q14 6 10 40z" fill="#eef3f9"/>${[[128,78],[146,72],[164,70],[182,74]].map(([x,y])=>[0,1,2].map(k=>`<rect x="${x}" y="${y-24-k*22}" width="12" height="21" rx="4" fill="${k===1?'#3cc3be':'#f4f7fb'}" stroke="#0b1a2e" stroke-width="1.2"/>`).join('')).join('')}<rect x="88" y="84" width="26" height="12" rx="4" fill="#f4f7fb" stroke="#0b1a2e" stroke-width="1.2" transform="rotate(-30 120 100)"/></svg></section>
+ <h2 style="font-size:18px">Your interests</h2><div class="row">${INTERESTS.map(i=>`<button class="chip" type="button" data-act="interest" data-v="${esc(i)}" aria-pressed="${ints.includes(i)}">${esc(i)}</button>`).join('')}${ints.length?'<button class="chip" data-act="resetint">Reset interests</button>':''}</div>
+ ${tabs('home',['Latest','For you','Following','New builders','Saved to build'],t)}
+ <div class="row" style="margin-bottom:10px"><label class="inline" style="margin:0"><input type="checkbox" id="projonly" ${ls.get('projectsOnly',false)?'checked':''}> Show fewer listings</label><span class="small mute">Ranking only uses your interests and freshness — never payments or commission.</span></div>
+ ${html?`<div class="grid">${html}</div>`:empty(t==='Following'?'Follow builders from their profile to see their posts here.':t==='Saved to build'?'Save a project or part and it shows up here.':'Nothing here yet. Be one of the first builders on Project Bench.',`<div class="row" style="justify-content:center"><a class="btn pri" href="#create">Share a build</a><a class="btn" href="#create" data-act="tabnav" data-k="create" data-v="Ask a question">Ask a question</a><a class="btn" href="#create" data-act="tabnav" data-k="create" data-v="List an item">List a part</a></div>`)}`;
+};
+
+V.search=async()=>{
+ const q=tab.q||'',t=tab.search||'All';
+ const head=`<h1>Search</h1><form id="sform" class="row" role="search" style="flex-wrap:nowrap"><input id="sq" type="search" value="${esc(q)}" placeholder="Search parts, projects, makers or questions" aria-label="Search"><button class="pri">Search</button></form>`;
+ const rec=ls.get('recent',[]);
+ if(!q)return head+(rec.length?`<h2 style="margin-top:16px">Recent searches</h2><div class="row">${rec.map(x=>`<button class="chip" data-act="try">${esc(x)}</button>`).join('')}<button class="chip" data-act="clearhist">Clear history</button></div>`:'')+`<p class="mute small" style="margin-top:14px">Tip: exact part numbers, sizes like “2.54 mm” and phrases like “kit without board” all work.</p>`;
+ const [li,po,qu,rq,pr]=await Promise.all([sb.from('listings').select('*').eq('status','active').limit(500),sb.from('posts').select('*').limit(300),sb.from('questions').select('*').limit(300),sb.from('requests').select('*').eq('visibility','public').limit(200),sb.from('profiles').select('id,handle,display_name').limit(500)]);
+ (pr.data||[]).forEach(p=>P[p.id]=Object.assign(P[p.id]||{},p));
+ const L=li.data||[];const exact=L.filter(l=>l.part_no&&l.part_no.toLowerCase()===q.trim().toLowerCase());
+ const parts=rank(q,L.filter(l=>!exact.includes(l)),listingText);
+ const posts=rank(q,(po.data||[]).filter(p=>!BLOCKS.has(p.author)),p=>[p.title,p.caption,(p.tags||[]).join(' '),(p.parts||[]).map(x=>x.name).join(' ')].join(' '));
+ const qs=rank(q,qu.data||[],x=>[x.title,x.part,x.happened,x.building].join(' '));
+ const reqs=rank(q,rq.data||[],x=>[x.title,x.use_case,x.known,'print custom make'].join(' '));
+ const makers=(pr.data||[]).filter(p=>score(q,p.handle+' '+(p.display_name||''))>=2);
+ const hubs=rank(q,HUBS.filter(h=>!h.hidden),h=>h.name+' '+h.about);
+ await loadProfiles([...parts,...exact].map(l=>l.seller).concat(posts.map(p=>p.author),qs.map(x=>x.author),reqs.map(x=>x.author)));
+ const tk=norm(q);const motorAmb=tk.includes('motor')&&!tk.some(w=>['servo','stepper','gearmotor','dc'].includes(w));
+ const sec=(name,arr,f)=>(t==='All'||t===name)&&arr.length?`<h2 style="margin-top:18px">${name}</h2><div class="grid">${arr.map(f).join('')}</div>`:'';
+ const total=exact.length+parts.length+posts.length+qs.length+reqs.length+makers.length+hubs.length;
+ return head+tabs('search',['All','Parts','Designs','Projects','Makers','Requests','Hubs','Questions'],t)+
+ (motorAmb?`<div class="note" style="margin:10px 0">“Motor” can mean several things. Which kind? <button class="chip" data-act="refine" data-v="servo">Servo</button> <button class="chip" data-act="refine" data-v="dc gearmotor">DC gearmotor</button> <button class="chip" data-act="refine" data-v="stepper">Stepper</button></div>`:'')+
+ (exact.length&&(t==='All'||t==='Parts')?`<h2 style="margin-top:18px">Exact matches</h2><div class="grid">${exact.map(listingCard).join('')}</div>`:'')+
+ sec('Parts',parts.filter(l=>l.kind!=='Digital file'),listingCard)+sec('Designs',parts.filter(l=>l.kind==='Digital file'),listingCard)+sec('Projects',posts,p=>postCard(p))+
+ sec('Makers',makers,u=>`<article class="card"><h3><a href="#u-${esc(u.handle)}">@${esc(u.handle)}</a></h3><p class="small">${esc(u.display_name||'')}</p></article>`)+
+ sec('Requests',reqs,requestCard)+sec('Hubs',hubs,h=>`<article class="card"><h3><a href="#hub-${h.slug}">${esc(h.name)}</a></h3><p class="small">${esc(h.about)}</p></article>`)+sec('Questions',qs,x=>questionCard(x))+
+ (!total?`<div class="note" style="margin-top:14px">No exact match. Keep these dimensions and ask a maker. <a href="#make">Describe the part</a> or <a href="#create" data-act="tabnav" data-k="create" data-v="Ask a question">ask the community</a>.</div>`:'');
+};
+
+V.shop=async()=>{
+ const f=tab.shopf||(tab.shopf={dept:'',kind:'',avail:false,ships:false,cond:'',sort:'new'});
+ const {data,error}=await sb.from('listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(500);if(error)throw error;
+ let arr=(data||[]).filter(l=>!BLOCKS.has(l.seller));
+ if(f.dept)arr=arr.filter(l=>l.dept===f.dept);if(f.kind)arr=arr.filter(l=>l.kind===f.kind);if(f.avail)arr=arr.filter(l=>l.stock!==0);if(f.ships)arr=arr.filter(shipsTo);if(f.cond)arr=arr.filter(l=>l.condition===f.cond);
+ if(f.sort==='low')arr.sort((a,b)=>a.price_cents-b.price_cents);if(f.sort==='high')arr.sort((a,b)=>b.price_cents-a.price_cents);
+ await loadProfiles(arr.map(l=>l.seller));
+ const cmp=ls.get('compare',[]);
+ return `<div class="row" style="justify-content:space-between"><h1 style="margin:0">Shop</h1><div class="row"><a class="btn" href="#create" data-act="tabnav" data-k="create" data-v="List an item">Sell a part</a><a class="btn pri" href="#make">Get it made</a></div></div>
+ <p class="small mute">Listings come from independent sellers. Checkout is not open yet — save items, ask questions, or message the seller.</p>
+ <div class="row">${['',...DEPTS].map(d=>`<button class="chip" data-act="shopf" data-k="dept" data-v="${esc(d)}" aria-pressed="${f.dept===d}">${esc(d||'All')}</button>`).join('')}</div>
+ <details ${tab.shopOpen?'open':''}><summary>Filters and sort</summary><div class="row" style="padding-bottom:12px">
+ <select id="fkind" aria-label="Type" style="width:auto"><option value="">Any type</option>${KINDS.map(k=>`<option ${f.kind===k?'selected':''}>${k}</option>`).join('')}</select>
+ <select id="fcond" aria-label="Condition" style="width:auto"><option value="">Any condition</option>${CONDS.map(k=>`<option ${f.cond===k?'selected':''}>${k}</option>`).join('')}</select>
+ <label class="inline" style="margin:0"><input type="checkbox" data-shopc="avail" ${f.avail?'checked':''}> Available now</label>
+ <label class="inline" style="margin:0"><input type="checkbox" data-shopc="ships" ${f.ships?'checked':''}> Ships to ${esc(regionName(myRegion()))}</label>
+ <select id="fsort" aria-label="Sort" style="width:auto"><option value="new">Newest</option><option value="low" ${f.sort==='low'?'selected':''}>Price: low to high</option><option value="high" ${f.sort==='high'?'selected':''}>Price: high to low</option></select>
+ <button class="sm" data-act="clearf">Clear filters</button></div></details>
+ ${cmp.length?`<div class="note ok" style="margin:10px 0">${cmp.length} selected for comparison. <a href="#compare">Compare</a></div>`:''}
+ ${arr.length?`<div class="grid">${arr.map(listingCard).join('')}</div>`:empty(data?.length?'No listings match these filters.':'No parts listed yet. Have spare servos, boards or printed parts?',data?.length?'<button data-act="clearf">Clear filters</button>':'<a class="btn pri" href="#create" data-act="tabnav" data-k="create" data-v="List an item">List the first part</a>')}`;
+};
+
+V.item=async(id)=>{
+ const {data:l}=await sb.from('listings').select('*').eq('id',id).maybeSingle();if(!l)return notFound();
+ const {data:qs}=await sb.from('questions').select('*').eq('listing_id',id).order('created_at');
+ const ans=qs?.length?(await sb.from('answers').select('*').in('question_id',qs.map(q=>q.id)).order('created_at')).data||[]:[];
+ await loadProfiles([l.seller,...(qs||[]).map(q=>q.author),...ans.map(a=>a.author)]);
+ const mine=ME&&l.seller===ME.id;const ok=shipsTo(l);const specs=Object.entries(l.specs||{});
+ return `<p class="small"><a href="#shop">Shop</a> › ${esc(l.dept)}</p><div class="side"><div>
+ <h1>${esc(l.title)}</h1><div class="row"><span class="tag t">${esc(l.kind)}</span>${l.condition!=='New'?`<span class="tag a">${esc(l.condition)}</span>`:''}${l.stock===0?'<span class="tag r">Out of stock</span>':l.stock!=null?`<span class="tag">${l.stock} available</span>`:''}${l.status!=='active'?`<span class="tag a">${esc(l.status==='review'?'In review — only you and moderators can see this':'Removed')}</span>`:''}</div>
+ <p class="small mute">${l.part_no?'Part no. <b>'+esc(l.part_no)+'</b> · ':''}Sold by ${who(l.seller)} (independent seller, not verified by Project Bench)</p>
+ ${l.image_path?`<img src="${esc(imgUrl(l.image_path))}" alt="${esc(l.title)}">`:''}
+ ${l.kind==='Digital file'?'<div class="note">This is a download. Nothing ships.</div>':''}
+ ${l.description?`<p style="white-space:pre-line">${esc(l.description)}</p>`:''}
+ <details open><summary>Specifications</summary>${specs.length?`<dl class="kv" style="padding-bottom:12px">${specs.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="small mute">Specs are seller claims and have not been checked by Project Bench.</p>`:'<p><span class="tag a">Unknown</span> The seller has not listed specifications. Ask below.</p>'}</details>
+ <details><summary>Files and license</summary><p>${l.license?esc(l.license):l.kind==='Digital file'?'<span class="tag a">License not stated — ask the seller before printing or selling copies.</span>':'No files with this item.'}</p></details>
+ <details><summary>Delivery and returns</summary><p>${l.kind==='Digital file'?'Delivered by the seller after you agree.':`Ships to: ${esc(l.ships_to.map(regionName).join(', ')||'not stated')}.`} Delivery, returns and payment are agreed with the seller until checkout opens.</p></details>
+ <details open><summary>Questions (${(qs||[]).length})</summary><div class="list" style="padding-bottom:12px">${(qs||[]).map(q=>`<div class="card small"><b>${who(q.author)}</b>: <a href="#question-${q.id}">${esc(q.title)}</a>${ans.filter(a=>a.question_id===q.id).map(a=>`<div style="margin-top:6px">↳ ${who(a.author)}: ${esc(a.body)}</div>`).join('')}</div>`).join('')}
+ <form data-form="itemq" data-id="${l.id}" class="row" style="flex-wrap:nowrap"><input name="t" required minlength="3" maxlength="200" placeholder="Ask the seller or other builders" aria-label="Your question"><button>Ask</button></form><p class="small mute"><span class="pill-public">Public</span> Anyone can read questions and answers.</p></div></details>
+ ${mine?`<div class="row" style="margin-top:12px"><button data-act="stock0" data-id="${l.id}">${l.stock===0?'Mark available':'Mark out of stock'}</button><button class="danger" data-act="dellisting" data-id="${l.id}">Delete listing</button></div>`:`<button class="sm" data-act="report" data-kind="listing" data-id="${l.id}">Report listing</button>`}
+ </div><aside><div class="card" style="position:sticky;top:80px"><div class="money" style="font-size:28px">${l.kind==='Custom service'?'From ':''}${money(l.price_cents)}</div>
+ ${l.pack>1?`<p class="small">Pack of ${l.pack} · ${money(Math.round(l.price_cents/l.pack))} each</p>`:''}
+ ${!ok?'<div class="note err" style="margin:8px 0">This seller does not ship to your region.</div>':''}
+ <div class="note" style="margin:10px 0">Checkout is not open yet. Message the seller to arrange it. Project Bench does not hold payments, so never pay someone you don't trust.</div>
+ ${mine?'':`<button class="pri" style="width:100%;justify-content:center" data-act="dm" data-id="${l.seller}" data-about="${esc(l.title)}">Message seller</button>`}
+ <button style="width:100%;justify-content:center;margin-top:8px" data-act="save" data-type="listing" data-id="${l.id}">${SAVES.has(l.id)?'Saved':'Save'}</button>
+ <label class="inline"><input type="checkbox" data-cmp="${l.id}" ${ls.get('compare',[]).includes(l.id)?'checked':''}> Compare</label></div></aside></div>`;
+};
+
+V.compare=async()=>{
+ const ids=ls.get('compare',[]);if(!ids.length)return `<h1>Compare</h1>`+empty('Tick “Compare” on up to four listings to see them side by side.','<a class="btn" href="#shop">Browse the shop</a>');
+ const {data}=await sb.from('listings').select('*').in('id',ids);const L=data||[];
+ const keys=[...new Set(L.flatMap(l=>Object.keys(l.specs||{})))];const req=tab.req||(tab.req={});
+ const nv=v=>String(v||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+ const verdict=(k,l)=>{const r=req[k];if(!r)return'';const v=(l.specs||{})[k];if(!v)return '<span class="tag a">Unknown</span>';return nv(v).includes(nv(r))?'<span class="tag t">Match (seller claim)</span>':'<span class="tag r">Mismatch</span>'};
+ const rows=keys.filter(k=>!tab.onlyReq||req[k]);
+ return `<h1>Compare</h1><label class="inline"><input type="checkbox" id="onlyreq" ${tab.onlyReq?'checked':''}> Show only specs I need</label><p class="small mute">Rows that differ are highlighted. Type what you need in “Need” to check each item.</p>
+ <div class="scroll" tabindex="0" aria-label="Comparison table, scroll sideways"><table><thead><tr><th style="min-width:120px">Spec</th><th style="min-width:130px">Need</th>${L.map(l=>`<th style="min-width:180px"><a href="#item-${l.id}">${esc(l.title)}</a><br><button class="sm" data-act="cmprm" data-id="${l.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
+ <tr><th>Price</th><td></td>${L.map(l=>`<td class="money">${money(l.price_cents)}${l.pack>1?' / '+l.pack:''}</td>`).join('')}</tr>
+ ${rows.map(k=>{const vals=L.map(l=>(l.specs||{})[k]||'');const d=new Set(vals.map(nv)).size>1;return `<tr class="${d?'diff':''}"><th>${esc(k)}</th><td><input data-req="${esc(k)}" value="${esc(req[k]||'')}" aria-label="Need for ${esc(k)}" style="min-height:36px"></td>${L.map(l=>`<td>${(l.specs||{})[k]?esc(l.specs[k]):'<span class="tag a">Missing data</span>'}<div>${verdict(k,l)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+ <p class="small mute">Matching listed specs is not a guarantee of fit. Check mechanical fit and electrical match (voltage, signal, pin mapping) separately. Never go by wire colour alone.</p>`;
+};
+
+V.post=async(id)=>{
+ const {data:p}=await sb.from('posts').select('*').eq('id',id).maybeSingle();if(!p)return notFound();
+ await loadProfiles([p.author]);const mine=ME&&p.author===ME.id;
+ const parts=Array.isArray(p.parts)?p.parts:[];let owned={};
+ if(parts.length&&signedIn()){const {data}=await sb.from('project_owned').select('line_id,qty').eq('post_id',id);(data||[]).forEach(r=>owned[r.line_id]=r.qty)}
+ tab.ownedCache={post:id,owned};
+ return `<p class="small mute">${p.kind==='project'?'Project':p.kind==='update'?'Build update':'Post'} by ${who(p.author)} · ${ago(p.created_at)}</p>
+ ${p.title?`<h1>${esc(p.title)}</h1>`:''}${p.image_path?`<img src="${esc(imgUrl(p.image_path))}" alt="${esc(p.title||'Photo')}" style="max-height:520px;object-fit:contain">`:''}
+ <p style="white-space:pre-line;font-size:17px">${esc(p.caption)}</p><div>${tagList(p.tags)}</div>
+ <div class="row" style="margin:12px 0"><button class="pri" data-act="save" data-type="post" data-id="${p.id}">${SAVES.has(p.id)?'Saved':'Save to build'}</button><button data-act="share" data-h="post-${p.id}">Share</button>${!mine?`<button data-act="dm" data-id="${p.author}" data-about="${esc(p.title||'your post')}">Ask the creator</button><a class="btn" href="#make" data-act="variation" data-ref="${esc(p.title||'post '+p.id.slice(0,8))}">Request a variation</a><button data-act="report" data-kind="post" data-id="${p.id}">Report</button>`:`<button class="danger" data-act="delpost" data-id="${p.id}">Delete</button>`}</div>
+ ${parts.length?`<div id="parts">${partsView(p,owned)}</div>`:''}`;
+};
+function calcParts(p,owned,only){
+ let full=0,rem=0,missing=0,remMissing=0;const rows=p.parts.map(ln=>{const o=Math.min(owned[ln.id]||0,ln.qty);const need=ln.qty-o;const packs=Math.ceil(need/(ln.pack||1));
+  const ext=ln.unit_cents==null?null:ln.unit_cents*ln.qty,remExt=ln.unit_cents==null?null:ln.unit_cents*packs;const active=!only||only===ln.id;
+  if(ext==null)missing++;else full+=ext;if(active){if(remExt==null){if(need>0)remMissing++}else rem+=remExt}return {...ln,o,need,packs,ext,active}});
+ return {rows,full,rem,missing,remMissing};
+}
+function partsView(p,owned){
+ const only=tab.only?.[p.id]||null;const c=calcParts(p,owned,only);const can=signedIn();
+ return `<div class="card"><h2>Parts and cost</h2><p class="small mute">The creator's shopping list — not a validated design. What you mark as owned is private to you and never changes the creator's list.</p>
+ <table class="stack"><thead><tr><th>Part group</th><th class="n">Qty</th><th class="n">Unit</th><th class="n">Extended</th><th>Already own</th><th>Only this part</th></tr></thead><tbody>
+ ${c.rows.map(r=>`<tr style="${r.active?'':'opacity:.5'}"><td>${r.url&&/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" rel="noopener nofollow">${esc(r.name)}</a>`:esc(r.name)}${r.o?` <span class="small mute">(need ${r.need})</span>`:''}${r.pack>1?` <span class="small mute">pack of ${r.pack}</span>`:''}</td><td class="n">${r.qty}</td><td class="n">${r.unit_cents==null?'<span class="tag a">Price missing</span>':money(r.unit_cents)}</td><td class="n">${money(r.ext)}</td>
+ <td>${r.qty>1?`<input type="number" min="0" max="${r.qty}" value="${r.o}" data-own="${esc(r.id)}" data-max="${r.qty}" aria-label="How many ${esc(r.name)} you own" style="width:80px;min-height:36px" ${can?'':'disabled'}>`:`<input type="checkbox" data-own1="${esc(r.id)}" data-max="1" ${r.o?'checked':''} aria-label="Already own ${esc(r.name)}" ${can?'':'disabled'}>`}</td>
+ <td><button class="sm" data-act="only" data-p="${p.id}" data-id="${esc(r.id)}" aria-pressed="${only===r.id}">${only===r.id?'Show all':'Only this part'}</button></td></tr>`).join('')}</tbody></table>
+ <dl class="kv" style="margin-top:12px;font-size:17px"><dt>Creator's estimate</dt><dd class="money">${money(c.full)}${c.missing?` <span class="tag a">Price missing for ${c.missing} part${c.missing>1?'s':''} — known subtotal only</span>`:''}</dd>
+ <dt>${only?'This part only':'Your remaining parts'}</dt><dd class="money" id="remaining" style="color:var(--teal)">${money(c.rem)}${c.remMissing?` <span class="tag a">+ ${c.remMissing} unpriced</span>`:''}</dd></dl>
+ <p class="small mute">Before delivery and tax.${can?'':' Sign in to mark parts you own.'}</p>
+ <div class="row"><button data-act="copylist" data-p="${p.id}">Copy my shopping list</button><a class="btn" href="#search" data-act="findparts" data-p="${p.id}">Find these parts</a></div></div>`;
+}
+
+V.make=async()=>{
+ const t=tab.make||'Describe a part';
+ const head=`<h1>Get it made</h1><p class="mute">Describe a part and add a sketch or photo. You don't need a CAD file. Makers send quotes, and you compare them side by side.</p>${tabs('make',['Describe a part','Browse requests','Find a maker'],t)}`;
+ if(t==='Browse requests'){const {data}=await sb.from('requests').select('*').order('created_at',{ascending:false}).limit(100);await loadProfiles((data||[]).map(r=>r.author));return head+((data||[]).length?`<div class="grid">${data.map(requestCard).join('')}</div>`:empty('No open requests yet.'))}
+ if(t==='Find a maker'){const {data}=await sb.from('listings').select('seller,title,id').eq('status','active').eq('kind','Custom service').limit(200);await loadProfiles((data||[]).map(r=>r.seller));const by={};(data||[]).forEach(l=>(by[l.seller]=by[l.seller]||[]).push(l));
+  return head+(Object.keys(by).length?`<div class="grid">${Object.entries(by).map(([s,ls2])=>`<article class="card"><h3>${who(s)}</h3>${ls2.map(l=>`<p class="small"><a href="#item-${l.id}">${esc(l.title)}</a></p>`).join('')}</article>`).join('')}</div><p class="small mute">Listed by when makers joined. No paid placement.</p>`:empty('No makers have listed a custom service yet. Do you have a printer?','<a class="btn pri" href="#create" data-act="tabnav" data-k="create" data-v="List an item">Offer a service</a>'))}
+ if(!signedIn())return head+empty('Sign in to post a request. You can browse without an account.','<a class="btn pri" href="#signin">Sign in</a> <a class="btn" href="#join">Join free</a>');
+ const mine=(await sb.from('requests').select('*').eq('author',ME.id).order('created_at',{ascending:false})).data||[];
+ return head+`<form data-form="request" class="card" style="max-width:720px">
+ <label for="rq_title">What do you need?</label><input id="rq_title" name="title" required minlength="3" maxlength="140" placeholder="e.g. Wing rib for a display model">
+ <label for="rq_use">Intended use</label><input id="rq_use" name="use_case" placeholder="e.g. Tabletop display, not for flight">
+ <label for="rq_ref">Reference project (optional)</label><input id="rq_ref" name="reference" value="${esc(tab.refProject||'')}">
+ <label for="rq_known">What dimensions do you know?</label><textarea id="rq_known" name="known" placeholder="e.g. Chord 150 mm. Thickness: I don't know yet."></textarea>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">
+ <div><label for="rq_qty">Quantity</label><input id="rq_qty" name="qty" value="1"></div>
+ <div><label for="rq_mat">Material</label><select id="rq_mat" name="material"><option>No preference</option><option>PLA</option><option>PETG</option><option>TPU</option><option>ABS / ASA</option><option>Metal</option><option>I don't know yet</option></select></div>
+ <div><label for="rq_dead">Deadline</label><input id="rq_dead" name="deadline" placeholder="e.g. Jan 15 or I don't know yet"></div>
+ <div><label for="rq_bud">Budget</label><input id="rq_bud" name="budget" placeholder="e.g. $15–40"></div>
+ <div><label for="rq_reg">Delivery region (city or state only)</label><input id="rq_reg" name="region" maxlength="60" placeholder="e.g. New York, US"></div>
+ <div><label for="rq_des">Design help</label><select id="rq_des" name="design_help"><option>Yes, turn my sketch into CAD</option><option>No, I have a file</option><option>I need help measuring</option><option>I don't know yet</option></select></div></div>
+ <label for="rq_file">Sketch or photo (optional)</label><input id="rq_file" name="file" type="file" accept="image/png,image/jpeg,image/webp">
+ <label for="rq_vis">Who can see the sketch?</label><select id="rq_vis" name="file_vis"><option value="me">Only me</option><option value="makers" selected>Signed-in members</option><option value="public">Anyone (downloaded copies cannot be recalled)</option></select>
+ <label for="rq_rv">Request visibility</label><select id="rq_rv" name="visibility"><option value="public">Public — any maker can quote</option><option value="private">Private — only you and makers you send it to</option></select>
+ <p class="small mute">Never put your street address or phone number here. Location data is removed from photos.</p>
+ <button class="pri" style="margin-top:10px">Review draft</button></form>
+ ${mine.length?`<h2 style="margin-top:20px">Your requests</h2><div class="grid">${mine.map(requestCard).join('')}</div>`:''}`;
+};
+
+V.request=async(id)=>{
+ const {data:r}=await sb.from('requests').select('*').eq('id',id).maybeSingle();if(!r)return notFound();
+ const {data:qs}=await sb.from('quotes').select('*').eq('request_id',id).order('created_at');
+ await loadProfiles([r.author,...(qs||[]).map(q=>q.maker)]);
+ const owner=ME&&r.author===ME.id;let fileHtml='';
+ if(r.file_path){const {data:s}=await sb.storage.from('sketches').createSignedUrl(r.file_path,600);fileHtml=s?.signedUrl?`<img src="${esc(s.signedUrl)}" alt="Sketch for ${esc(r.title)}">`:`<div class="note">${signedIn()?'This sketch is private.':'Sign in to see the sketch.'}</div>`}
+ const total=q=>q.unit_cents*q.qty+q.design_cents+(q.ship_cents||0);
+ const myQ=(qs||[]).find(q=>ME&&q.maker===ME.id&&q.rev===r.rev&&q.status==='sent');
+ return `<p class="small"><a href="#make">Get it made</a> › Request</p><h1>${esc(r.title)}</h1>
+ <div class="steps" aria-label="Request status">${['open','quoted','accepted','closed'].map(s=>`<span class="${s===r.status?'on':''}">${s}</span>`).join('')}</div>
+ <div class="side" style="margin-top:14px"><div><div class="card"><h2>Requirements <span class="tag">Revision ${r.rev}</span></h2><dl class="kv">
+ ${[['Posted by',who(r.author)],['Intended use',esc(r.use_case)],['Reference',esc(r.reference)],['Known dimensions',esc(r.known)],['Quantity',esc(r.qty)],['Material',esc(r.material)],['Deadline',esc(r.deadline)],['Budget',esc(r.budget)],['Delivery region',esc(r.region)],['Design help',esc(r.design_help)],['Visibility',esc(r.visibility)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+ ${r.history?.length?`<p class="small mute">History: ${r.history.map(esc).join(' · ')}</p>`:''}
+ ${owner&&['open','quoted'].includes(r.status)?`<div class="row" style="margin-top:10px"><button data-act="editreq" data-id="${r.id}">Edit request</button><button data-act="closereq" data-id="${r.id}">Close request</button></div>`:''}
+ ${!owner?`<button class="sm" style="margin-top:10px" data-act="report" data-kind="request" data-id="${r.id}">Report</button>`:''}</div>
+ ${r.file_path?`<div class="card" style="margin-top:14px"><h2>Sketch</h2>${fileHtml}</div>`:''}</div>
+ <aside><div class="card"><h2>Quotes</h2>${!owner?'<p class="small mute">Makers only see their own quote.</p>':''}
+ ${(qs||[]).map(q=>{const stale=q.rev!==r.rev&&q.status==='sent';return `<div class="card" style="margin:8px 0"><b>${who(q.maker)}</b> <span class="tag ${q.status==='accepted'?'t':stale?'a':''}">${stale?'Out of date — for revision '+q.rev:esc(q.status)}</span>
+ <div class="money" style="font-size:20px">${money(total(q))}${q.ship_cents==null?' + shipping unknown':''}</div>
+ <div class="small">${q.qty} × ${money(q.unit_cents)} · design ${money(q.design_cents)} · ${esc(q.material||'material not stated')} · ${esc(q.lead_time||'')} · ${q.files_included?'<span class="tag t">CAD files included</span>':'<span class="tag a">No design files</span>'}</div>
+ ${q.notes?`<p class="small">${esc(q.notes)}</p>`:''}
+ ${owner&&q.status==='sent'&&!stale&&r.status!=='accepted'?`<div class="row" style="margin-top:6px"><button class="sm pri" data-act="accept" data-id="${q.id}">Accept</button><button class="sm" data-act="decline" data-id="${q.id}">Decline</button><button class="sm" data-act="dm" data-id="${q.maker}" data-about="your quote for ${esc(r.title)}">Ask a question</button></div>`:''}
+ ${ME&&q.maker===ME.id&&q.status==='sent'?`<button class="sm" data-act="withdraw" data-id="${q.id}">Withdraw</button>`:''}
+ ${q.status==='accepted'&&(owner||ME&&q.maker===ME.id)?`<button class="sm pri" data-act="dm" data-id="${owner?q.maker:r.author}" data-about="the accepted quote for ${esc(r.title)}">Message to arrange delivery</button>`:''}</div>`}).join('')||'<p class="mute">No quotes yet.</p>'}
+ ${signedIn()&&!owner&&['open','quoted'].includes(r.status)&&!myQ?quoteForm(r):''}
+ ${!signedIn()&&['open','quoted'].includes(r.status)?'<p class="small"><a href="#signin">Sign in</a> to send a quote.</p>':''}
+ </div></aside></div>
+ ${owner&&(qs||[]).length>1?compareQuotes(r,qs,total):''}`;
+};
+function compareQuotes(r,qs,total){
+ const rows=[['Revision quoted',q=>'Rev '+q.rev+(q.rev!==r.rev?' (out of date)':'')],['Total',q=>money(total(q))],['Unit × qty',q=>`${q.qty} × ${money(q.unit_cents)}`],['Design charge',q=>money(q.design_cents)],['Design files included',q=>q.files_included?'Yes':'No'],['Material',q=>q.material||'Not stated'],['Shipping',q=>q.ship_cents==null?'Missing estimate':money(q.ship_cents)],['Turnaround',q=>q.lead_time||'Not stated'],['Rights',q=>q.license||'Not stated']];
+ return `<h2 style="margin-top:20px">Compare offers</h2><div class="scroll"><table><thead><tr><th></th>${qs.map(q=>`<th>@${esc(P[q.maker]?.handle||'maker')}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,f])=>{const v=qs.map(f);const d=new Set(v).size>1;return `<tr class="${d?'diff':''}"><th>${k}</th>${v.map(x=>`<td>${/Missing|^No$|out of date|Not stated/.test(x)?`<span class="tag a">${esc(x)}</span>`:esc(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="small mute">Highlighted rows differ. A quote is not binding until you accept it.</p>`;
+}
+function quoteForm(r){
+ const qty=parseInt(r.qty)||1;
+ return `<form data-form="quote" data-id="${r.id}" data-rev="${r.rev}" data-qty="${qty}" style="margin-top:12px"><h3>Send a quote for revision ${r.rev}</h3>
+ <details><summary>Cost calculator</summary><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));padding-bottom:10px">
+ ${[['grams','Material per part (g)',''],['kgprice','Filament $/kg','22'],['scrap','Scrap %','10'],['hours','Machine hours, total',''],['rate','Machine $/hour incl. power','1.5'],['labor','Labor $',''],['setup','Setup $',''],['pack','Packaging $',''],['markup','Markup %','25']].map(([n,l,v])=>`<div><label for="c_${n}">${l}</label><input id="c_${n}" name="c_${n}" type="number" step="any" min="0" value="${v}" data-calc></div>`).join('')}
+ </div><p class="small" data-out>Fill in what you know.</p><p class="small mute">Power is inside the machine rate, so it is not counted twice.</p></details>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))">
+ <div><label for="qu_unit">Price per part $</label><input id="qu_unit" name="unit" type="number" step="0.01" min="0" required></div>
+ <div><label for="qu_qty">Quantity</label><input id="qu_qty" name="qty" type="number" min="1" value="${qty}" required></div>
+ <div><label for="qu_des">Design charge $</label><input id="qu_des" name="design" type="number" step="0.01" min="0" value="0"></div>
+ <div><label for="qu_ship">Shipping $ (blank = unknown)</label><input id="qu_ship" name="ship" type="number" step="0.01" min="0"></div>
+ <div><label for="qu_mat">Material</label><input id="qu_mat" name="material"></div><div><label for="qu_lead">Turnaround</label><input id="qu_lead" name="lead_time" placeholder="e.g. 5–7 days"></div></div>
+ <label class="inline"><input type="checkbox" name="files"> Include design files (STEP / STL)</label>
+ <label for="qu_lic">Rights to the files or design</label><input id="qu_lic" name="license" placeholder="e.g. You may print and modify; no resale">
+ <label for="qu_notes">Notes</label><textarea id="qu_notes" name="notes" maxlength="1000" style="min-height:60px"></textarea>
+ <p class="small mute">Payment and delivery are arranged with the buyer after acceptance while checkout is closed. Later, a ${FEE_BPS/100}% commission will apply to the item and design subtotal.</p><button class="pri">Send quote</button></form>`;
+}
+
+V.community=async()=>{
+ const t=tab.community||'Global chat';
+ const head=`<div class="row" style="justify-content:space-between"><h1 style="margin:0">Community</h1><a class="btn" href="#create" data-act="tabnav" data-k="create" data-v="Ask a question">Ask a question</a></div>${tabs('community',['Global chat','Questions','Unanswered','Hubs'],t)}`;
+ if(t==='Global chat')return head+chatShell('global');
+ if(t==='Hubs')return head+`<div class="grid">${HUBS.filter(h=>!h.hidden).map(h=>`<article class="card"><h3><a href="#hub-${h.slug}">${esc(h.name)}</a></h3><p class="small">${esc(h.about)}</p></article>`).join('')}</div>`;
+ let qq=sb.from('questions').select('*').is('listing_id',null).order('created_at',{ascending:false}).limit(100);if(t==='Unanswered')qq=qq.in('status',['Open','Needs details']);
+ const {data}=await qq;const list=(data||[]).filter(q=>!BLOCKS.has(q.author));await loadProfiles(list.map(q=>q.author));
+ return head+(list.length?`<div class="list">${list.map(q=>questionCard(q)).join('')}</div>`:empty(t==='Unanswered'?'Every question has an answer. Nice work, builders.':'No questions yet. Ask the first one.','<a class="btn pri" href="#create" data-act="tabnav" data-k="create" data-v="Ask a question">Ask a question</a>'));
+};
+function chatShell(room){
+ const ok=signedIn();
+ return `<div class="chat" aria-label="${room==='global'?'Global chat':'Hub live chat'}"><div class="row" style="padding:8px 12px;border-bottom:1px solid var(--line)"><b>${room==='global'?'Global':'Live'}</b><span class="pill-public">Public</span><span class="small mute">Anyone can read this. Don't share contact details.</span><span style="flex:1"></span><span class="small" id="chatstatus">Connecting…</span><button class="sm" data-act="reconnect">Reconnect</button></div>
+ <div class="log" id="chatlog" aria-live="polite" data-room="${room}"><p class="mute">Loading messages…</p></div>
+ ${ok?`<form data-form="chat" data-room="${room}"><label for="chatin" class="sr">Message (public)</label><input id="chatin" name="t" required maxlength="500" autocomplete="off" placeholder="Message everyone — public" value="${esc(ls.get('chatDraft',''))}"><button class="pri">Send</button></form>`:`<p class="small" style="padding:10px;margin:0;border-top:1px solid var(--line)"><a href="#signin">Sign in</a> to post. You can read without an account.</p>`}</div>`;
+}
+let chatMsgs=[];
+async function startChat(room){
+ const log=$('#chatlog');if(!log)return;chatMsgs=[];
+ const {data,error}=await sb.from('messages').select('*').eq('room',room).order('created_at',{ascending:false}).limit(100);
+ if(error){log.innerHTML='<div class="note err">Could not load messages. <button data-act="reconnect">Retry</button></div>';return}
+ chatMsgs=(data||[]).reverse();await loadProfiles(chatMsgs.map(m=>m.author));drawChat();
+ const ch=sb.channel('room-'+room+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'room=eq.'+room},async ev=>{
+  const m=ev.new;if(chatMsgs.some(x=>x.id===m.id))return;chatMsgs.push(m);await loadProfiles([m.author]);drawChat();
+ }).subscribe(s=>{const el=$('#chatstatus');if(el)el.textContent=s==='SUBSCRIBED'?'Live':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Offline — tap Reconnect':'Connecting…'});
+ cleanups.push(()=>sb.removeChannel(ch));
+}
+function drawChat(){
+ const log=$('#chatlog');if(!log)return;const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+ const ms=chatMsgs.filter(m=>!BLOCKS.has(m.author)&&!m.hidden);
+ log.innerHTML=ms.length?ms.map(m=>`<div class="msg"><div class="who">${who(m.author)} <span class="small mute">${ago(m.created_at)}</span></div><div style="white-space:pre-line;overflow-wrap:anywhere">${esc(m.body)}</div>${signedIn()&&m.author!==ME.id?`<div class="row" style="gap:4px"><button class="sm" data-act="report" data-kind="message" data-id="${m.id}">Report</button><button class="sm" data-act="block" data-id="${m.author}">Block</button>${isMod()?`<button class="sm danger" data-act="hidemsg" data-id="${m.id}">Hide</button>`:''}</div>`:''}</div>`).join(''):'<p class="mute">No messages yet. Say hello and tell people what you are building.</p>';
+ if(atBottom||!drawChat.done)log.scrollTop=log.scrollHeight;drawChat.done=true;
+}
+
+V.hub=async(slug)=>{
+ const h=HUBS.find(x=>x.slug===slug);if(!h)return notFound();const t=tab.hub||'Questions';
+ const head=`<p class="small"><a href="#community">Community</a> › Hubs</p><h1>${esc(h.name)}</h1><p>${esc(h.about)}</p>${tabs('hub',['Questions','Live chat','Projects','Rules'],t)}`;
+ if(t==='Live chat')return head+chatShell(slug);
+ if(t==='Rules')return head+`<ol><li>Be specific: exact part, revision, what you tried.</li><li>Answer with evidence. Say when you are guessing.</li><li>No clinical, medical or safety-critical advice. Demonstrators only.</li><li>No personal contact details in public posts.</li><li>Be kind to beginners.</li></ol><p class="small mute">Platform rules apply above Hub rules.</p>`;
+ if(t==='Projects'){const {data}=await sb.from('posts').select('*').contains('tags',[h.name]).order('created_at',{ascending:false}).limit(60);await loadProfiles((data||[]).map(p=>p.author));return head+((data||[]).length?`<div class="grid">${data.map(p=>postCard(p)).join('')}</div>`:empty('No projects tagged '+esc(h.name)+' yet.','<a class="btn pri" href="#create">Share a build</a>'))}
+ const {data}=await sb.from('questions').select('*').eq('hub',slug).order('created_at',{ascending:false}).limit(100);await loadProfiles((data||[]).map(q=>q.author));
+ return head+((data||[]).length?`<div class="list">${data.map(q=>questionCard(q)).join('')}</div>`:empty('No questions in this Hub yet. Be the first.',`<a class="btn pri" href="#create" data-act="askin" data-hub="${slug}">Ask in ${esc(h.name)}</a>`));
+};
+
+V.question=async(id)=>{
+ const {data:q}=await sb.from('questions').select('*').eq('id',id).maybeSingle();if(!q)return notFound();
+ const {data:ans}=await sb.from('answers').select('*').eq('question_id',id).order('created_at');
+ const {data:hv}=await sb.from('helpful').select('answer_id,user_id').in('answer_id',(ans||[]).map(a=>a.id).concat(['00000000-0000-0000-0000-000000000000']));
+ await loadProfiles([q.author,...(ans||[]).map(a=>a.author)]);
+ const author=ME&&q.author===ME.id;const st={'Solved':'t','Answered':'t','Needs details':'a','Open':''}[q.status];
+ const cnt=a=>(hv||[]).filter(h=>h.answer_id===a).length,mine=a=>ME&&(hv||[]).some(h=>h.answer_id===a&&h.user_id===ME.id);
+ const list=(ans||[]).filter(a=>!BLOCKS.has(a.author)).sort((a,b)=>(b.id===q.accepted)-(a.id===q.accepted));
+ return `<p class="small">${q.listing_id?`<a href="#item-${q.listing_id}">Listing</a>`:`<a href="#hub-${esc(q.hub)}">${esc(hubName(q.hub))}</a>`} › Question</p><h1>${esc(q.title)}</h1>
+ <div class="row"><span class="tag ${st}">${esc(q.status)}</span><span class="small mute">asked by ${who(q.author)} · ${ago(q.created_at)}</span></div>
+ <dl class="kv card" style="margin-top:12px">${[['What are you building?',q.building],['What happened?',q.happened],['What did you expect?',q.expected],['Which exact part?',q.part],['What have you tried?',q.tried]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}${(q.context||[]).map(c=>`<dt>Added context</dt><dd>${esc(c)}</dd>`).join('')||''}</dl>
+ ${author&&q.status!=='Solved'?`<form data-form="context" data-id="${q.id}" class="card" style="margin-top:10px"><label for="ctx">Add context</label><input id="ctx" name="t" required maxlength="500" placeholder="e.g. Measured pitch: 2.54 mm. Pin order: signal, +, −"><div class="row" style="margin-top:8px"><button>Add context</button>${q.status!=='Needs details'?`<button type="button" data-act="qstatus" data-id="${q.id}" data-v="Needs details">Mark “Needs details”</button>`:''}</div></form>`:''}
+ <h2 style="margin-top:18px">${list.length} ${list.length===1?'reply':'replies'}</h2><div class="list">${list.map(a=>`<div class="card" ${q.accepted===a.id?'style="border-color:var(--teal);border-width:2px"':''}>${q.accepted===a.id?'<div class="tag t">Accepted answer</div>':''}<p style="white-space:pre-line">${esc(a.body)}</p><div class="row small"><span>${who(a.author)} · ${ago(a.created_at)}</span><span style="flex:1"></span>
+ <button class="sm" data-act="helpful" data-id="${a.id}" aria-pressed="${mine(a.id)}" ${ME&&a.author===ME.id?'disabled':''}>Helpful (${cnt(a.id)})</button>
+ ${author&&q.accepted!==a.id&&a.author!==ME.id?`<button class="sm pri" data-act="acceptans" data-q="${q.id}" data-id="${a.id}">Accept answer</button>`:''}
+ ${ME&&a.author===ME.id||isMod()?`<button class="sm danger" data-act="delans" data-id="${a.id}">${isMod()&&a.author!==ME.id?'Hide':'Delete'}</button>`:`<button class="sm" data-act="report" data-kind="answer" data-id="${a.id}">Report</button>`}</div></div>`).join('')||empty('No replies yet.')}</div>
+ ${author&&q.status==='Solved'?`<button style="margin-top:10px" data-act="qstatus" data-id="${q.id}" data-v="Open">Reopen</button>`:''}
+ ${!author?`<button class="sm" style="margin-top:10px" data-act="report" data-kind="question" data-id="${q.id}">Report question</button>`:`<button class="sm danger" style="margin-top:10px" data-act="delq" data-id="${q.id}">Delete question</button>`}
+ ${signedIn()?`<form data-form="answer" data-id="${q.id}" class="card" style="margin-top:14px"><label for="ans">Reply <span class="pill-public">Public</span></label><textarea id="ans" name="t" required maxlength="5000" placeholder="Share what you know. Cite a source or a test if you can."></textarea><p class="small mute">Everyone can read this reply, including people without accounts.</p><button class="pri">Reply</button></form>`:`<p class="note" style="margin-top:12px"><a href="#signin">Sign in</a> to reply.</p>`}`;
+};
+
+V.create=async()=>{
+ if(!signedIn())return `<h1>Create</h1>`+empty('Sign in or join free to post, ask or sell.','<a class="btn pri" href="#join">Join free</a> <a class="btn" href="#signin">Sign in</a>');
+ const opts=['Post a photo','Share a project','Ask a question','List an item'];const t=opts.includes(tab.create)?tab.create:opts[0];
+ const head=`<h1>Create</h1>${tabs('create',opts,t)}`;
+ if(t==='Post a photo')return head+`<form data-form="post" data-kind="post" class="card" style="max-width:680px"><label for="pc">Caption</label><textarea id="pc" name="caption" required maxlength="2000" placeholder="What did you build or change?">${esc(ls.get('draft.post',''))}</textarea>
+ <label for="pi">Photo (optional)</label><input id="pi" name="img" type="file" accept="image/png,image/jpeg,image/webp">
+ <label for="pt">Topics</label><select id="pt" name="tags" multiple size="5">${INTERESTS.map(i=>`<option>${esc(i)}</option>`).join('')}</select><p class="small mute">Hold Ctrl or ⌘ to pick several on a computer.</p>
+ <p class="small"><span class="pill-public">Public</span> No tutorial needed. Your first post gets a spot in “New builders”.</p><button class="pri">Post</button></form>`;
+ if(t==='Share a project')return head+`<form data-form="post" data-kind="project" class="card" style="max-width:820px"><label for="pjt">Project name</label><input id="pjt" name="title" required maxlength="120">
+ <label for="pjc">Short caption</label><textarea id="pjc" name="caption" required maxlength="2000" placeholder="What does it do? What did you change?">${esc(ls.get('draft.project',''))}</textarea>
+ <label for="pji">Photo (optional)</label><input id="pji" name="img" type="file" accept="image/png,image/jpeg,image/webp">
+ <label for="pjtag">Topics</label><select id="pjtag" name="tags" multiple size="5">${INTERESTS.map(i=>`<option>${esc(i)}</option>`).join('')}</select>
+ <h3 style="margin-top:14px">Parts list</h3><p class="small mute">Leave the price blank if you don't know it — it will show as missing, never as $0.</p>
+ <div class="scroll"><table><thead><tr><th>Part</th><th>Qty</th><th>Unit $</th><th>Pack</th><th>Link (optional)</th><th></th></tr></thead><tbody id="plines">${partRow()}${partRow()}${partRow()}</tbody></table></div>
+ <button type="button" class="sm" data-act="addpart">Add a part</button>
+ <p class="small" style="margin-top:12px"><span class="pill-public">Public</span></p><button class="pri">Share project</button></form>`;
+ if(t==='Ask a question')return head+`<form data-form="question" class="card" style="max-width:680px"><label for="qt">Your question</label><input id="qt" name="title" required minlength="3" maxlength="200">
+ ${[['building','What are you building?'],['happened','What happened?'],['expected','What did you expect?'],['part','Which exact part?'],['tried','What have you tried?']].map(([n,l])=>`<label for="q_${n}">${l} <span class="small mute">(optional)</span></label><input id="q_${n}" name="${n}" maxlength="1000">`).join('')}
+ <label for="qh">Hub</label><select id="qh" name="hub">${HUBS.filter(h=>!h.hidden).map(h=>`<option value="${h.slug}" ${tab.askHub===h.slug?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+ <p class="small"><span class="pill-public">Public</span> Don't include contact details or your location.</p><button class="pri">Ask</button></form>`;
+ return head+`<form data-form="listing" class="card" style="max-width:760px"><div class="note" style="margin-bottom:8px">Checkout is not open yet. Buyers will message you to arrange payment and delivery. Do not list weapons, recalled goods, or anything for medical or patient use.</div>
+ <label for="lt">Title (exact model and size)</label><input id="lt" name="title" required minlength="3" maxlength="140" placeholder="e.g. 3-pin cable, 2.54 mm, 20 cm, 10 pcs">
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">
+ <div><label for="ldep">Department</label><select id="ldep" name="dept">${DEPTS.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>
+ <div><label for="lk">Type</label><select id="lk" name="kind">${KINDS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+ <div><label for="lc">Condition</label><select id="lc" name="condition">${CONDS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+ <div><label for="lp">Price $</label><input id="lp" name="price" type="number" step="0.01" min="0" required></div>
+ <div><label for="lpk">Pack size</label><input id="lpk" name="pack" type="number" min="1" value="1"></div>
+ <div><label for="ls">Stock (blank = made to order)</label><input id="ls" name="stock" type="number" min="0"></div>
+ <div><label for="lpn">Part number (optional)</label><input id="lpn" name="part_no" maxlength="60"></div></div>
+ <label for="ld">Description and intended use</label><textarea id="ld" name="description" maxlength="4000"></textarea>
+ <label for="lsp">Specifications — one per line, like “Pitch: 2.54 mm”</label><textarea id="lsp" name="specs" placeholder="Voltage: 4.8–6 V&#10;Weight: 9 g"></textarea>
+ <label for="llic">License (for files and designs)</label><input id="llic" name="license" placeholder="e.g. Personal printing only, no resale">
+ <fieldset style="border:1px solid var(--line);border-radius:8px;margin-top:10px"><legend>Ships to</legend><div class="row">${REGIONS.map(([k,v])=>`<label class="inline" style="margin:0"><input type="checkbox" name="ships" value="${k}" ${k==='US'?'checked':''}> ${v}</label>`).join('')}</div></fieldset>
+ <label for="lim">Photo (optional)</label><input id="lim" name="img" type="file" accept="image/png,image/jpeg,image/webp">
+ <button class="pri" style="margin-top:12px">Publish listing</button></form>`;
+};
+const partRow=()=>`<tr><td><input name="p_name" maxlength="80" aria-label="Part name" style="min-width:150px"></td><td><input name="p_qty" type="number" min="1" value="1" aria-label="Quantity" style="width:70px"></td><td><input name="p_unit" type="number" step="0.01" min="0" aria-label="Unit price" style="width:90px"></td><td><input name="p_pack" type="number" min="1" value="1" aria-label="Pack size" style="width:70px"></td><td><input name="p_url" type="url" placeholder="https://" aria-label="Link" style="min-width:140px"></td><td><button type="button" class="sm" data-act="rmpart" aria-label="Remove part">✕</button></td></tr>`;
+
+V.u=async(handle)=>{
+ const {data:u}=await sb.from('profiles').select('*').eq('handle',handle).maybeSingle();if(!u)return notFound();P[u.id]=u;
+ const self=ME&&u.id===ME.id;const {data:det}=await sb.from('profile_details').select('*').eq('id',u.id).maybeSingle();
+ const hidden=u.privacy==='private'&&!self&&!det;const t=tab.u||u.pinned||'Posts';const follows=FOLLOWS.has(u.id),blocked=BLOCKS.has(u.id);
+ let body='';
+ if(!hidden){
+  if(t==='Posts'){const {data}=await sb.from('posts').select('*').eq('author',u.id).order('created_at',{ascending:false}).limit(60);body=(data||[]).length?`<div class="grid">${data.map(p=>postCard(p)).join('')}</div>`:empty('No posts yet.')}
+  else if(t==='Store'){const {data}=await sb.from('listings').select('*').eq('seller',u.id).order('created_at',{ascending:false});body=(data||[]).length?`<div class="grid">${data.map(listingCard).join('')}</div>`:empty('Nothing for sale.')}
+  else if(t==='Answers'){const {data}=await sb.from('answers').select('*,questions(id,title)').eq('author',u.id).order('created_at',{ascending:false}).limit(50);body=(data||[]).map(a=>`<div class="card" style="margin-bottom:8px"><a href="#question-${a.question_id}">${esc(a.questions?.title||'Question')}</a><p class="small">${esc(a.body.slice(0,300))}</p></div>`).join('')||empty('No answers yet.')}
+  else body=`<p style="white-space:pre-line">${esc(det?.bio||'No bio yet.')}</p><div>${tagList(det?.interests)}</div><p class="small mute">Joined ${new Date(u.created_at).toLocaleDateString()}</p>`;
+ }
+ return `<div class="row"><div style="width:64px;height:64px;border-radius:50%;background:var(--tealbg);display:grid;place-items:center;font-weight:700;font-size:24px;color:var(--teal)" aria-hidden="true">${esc((u.display_name||u.handle)[0].toUpperCase())}</div><div><h1 style="margin:0">@${esc(u.handle)}</h1><div class="small mute">${esc(u.display_name||'')} ${u.privacy==='private'?'<span class="tag">Private profile</span>':''} ${u.is_mod?'<span class="tag t">Moderator</span>':''}</div></div></div>
+ ${signedIn()&&!self?`<div class="row" style="margin-top:10px"><button data-act="follow" data-id="${u.id}">${follows?'Following':'Follow'}</button>${u.contact!=='none'&&!blocked?`<button data-act="dm" data-id="${u.id}">Message</button>`:''}<button data-act="block" data-id="${u.id}">${blocked?'Unblock':'Block'}</button><button data-act="report" data-kind="profile" data-id="${u.id}">Report</button></div>`:''}
+ ${self?selfPanel(u,det):''}
+ ${hidden?`<div class="note" style="margin-top:14px">This profile is private. Posts they shared publicly can still appear in feeds and search.</div>`:tabs('u',['Posts','Store','Answers','About'],t)+body}`;
+};
+function selfPanel(u,det){
+ return `<details style="margin-top:12px"><summary>Edit profile and privacy</summary><form data-form="profile" style="padding-bottom:12px">
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">
+ <div><label for="pfn">Display name</label><input id="pfn" name="display_name" maxlength="40" value="${esc(u.display_name||'')}"></div>
+ <div><label for="pv">Profile visibility</label><select id="pv" name="privacy"><option value="public" ${u.privacy==='public'?'selected':''}>Public</option><option value="private" ${u.privacy==='private'?'selected':''}>Private (mutual followers only)</option></select></div>
+ <div><label for="pcn">Who can message me</label><select id="pcn" name="contact"><option value="none" ${u.contact==='none'?'selected':''}>No one</option><option value="approve" ${u.contact==='approve'?'selected':''}>People I follow</option><option value="eligible" ${u.contact==='eligible'?'selected':''}>Any member</option></select></div>
+ <div><label for="ppin">Pinned section</label><select id="ppin" name="pinned">${['Posts','Store','Answers','About'].map(x=>`<option ${u.pinned===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <label for="pbio">About</label><textarea id="pbio" name="bio" maxlength="600">${esc(det?.bio||'')}</textarea>
+ <fieldset style="border:1px solid var(--line);border-radius:8px;margin-top:10px"><legend>Interests</legend><div class="row">${INTERESTS.map(i=>`<label class="inline" style="margin:0"><input type="checkbox" name="interests" value="${esc(i)}" ${(det?.interests||[]).includes(i)?'checked':''}> ${esc(i)}</label>`).join('')}</div></fieldset>
+ <p class="small mute">Going private hides About, Store, Posts and Answers on your profile. Things you already posted publicly stay public until you delete them.</p><button class="pri">Save profile</button></form></details>
+ <p><a href="#settings">Settings</a> · <a href="#saved">Saved</a> · <a href="#inbox">Inbox</a>${isMod()?' · <a href="#admin">Moderation</a>':''} · <button class="sm" data-act="signout">Sign out</button></p>`;
+}
+V.me=async()=>{if(!ME)return V.signin();if(!ME.profile)return V.welcome();return V.u(ME.profile.handle)};
+
+V.signin=async()=>{if(signedIn())return V.me();return `<div style="max-width:440px;margin:0 auto"><h1>Sign in</h1><form data-form="signin" class="card"><label for="si_e">Email</label><input id="si_e" name="email" type="email" autocomplete="email" required><label for="si_p">Password</label><input id="si_p" name="password" type="password" autocomplete="current-password" required><button class="pri" style="margin-top:12px;width:100%;justify-content:center">Sign in</button></form><p class="row" style="justify-content:space-between"><a href="#join">Join free</a><button class="sm" data-act="forgot">Forgot password?</button></p></div>`};
+V.join=async()=>{if(signedIn())return V.me();return `<div style="max-width:480px;margin:0 auto"><h1>Join Project Bench</h1><p class="mute">Free. No subscriptions.</p><form data-form="join" class="card"><label for="jn_e">Email</label><input id="jn_e" name="email" type="email" autocomplete="email" required><label for="jn_p">Password (at least 8 characters)</label><input id="jn_p" name="password" type="password" autocomplete="new-password" minlength="8" required>
+ <label class="inline" style="margin-top:14px"><input type="checkbox" name="adult" required> I am 18 or older.</label><label class="inline"><input type="checkbox" name="rules" required> I agree to the <a href="#policies">community guidelines and terms</a>.</label>
+ <p class="small mute">The community beta is open to adults only. Your email is never shown publicly.</p><button class="pri" style="margin-top:8px;width:100%;justify-content:center">Create account</button></form><p><a href="#signin">I already have an account</a></p></div>`};
+V.welcome=async()=>{if(!ME)return V.join();if(ME.profile)return V.me();return `<div style="max-width:480px;margin:0 auto"><h1>Choose your username</h1><form data-form="welcome" class="card"><label for="wh">Username</label><input id="wh" name="handle" required pattern="[a-z0-9_]{3,20}" maxlength="20" placeholder="e.g. alex_builds" autocapitalize="none"><p class="small mute">3–20 characters: lowercase letters, numbers and _. It can be a nickname. You can't change it later in the beta.</p>
+ <label for="wd">Display name (optional)</label><input id="wd" name="display_name" maxlength="40">
+ <label class="inline" style="margin-top:12px"><input type="checkbox" name="adult" required> I confirm I am 18 or older.</label><label class="inline"><input type="checkbox" name="rules" required> I agree to the community guidelines and terms.</label>
+ <fieldset style="border:1px solid var(--line);border-radius:8px;margin-top:10px"><legend>What are you into? (optional)</legend><div class="row">${INTERESTS.map(i=>`<label class="inline" style="margin:0"><input type="checkbox" name="interests" value="${esc(i)}"> ${esc(i)}</label>`).join('')}</div></fieldset>
+ <button class="pri" style="margin-top:12px;width:100%;justify-content:center">Continue</button></form><p><button class="sm" data-act="signout">Sign out</button></p></div>`};
+V.reset=async()=>`<div style="max-width:440px;margin:0 auto"><h1>Set a new password</h1><form data-form="newpw" class="card"><label for="np">New password</label><input id="np" name="password" type="password" autocomplete="new-password" minlength="8" required><button class="pri" style="margin-top:12px">Save password</button></form></div>`;
+
+V.saved=async()=>{
+ if(!signedIn())return `<h1>Saved</h1>`+empty('Sign in to save builds and parts. Saved items are private.','<a class="btn pri" href="#signin">Sign in</a>');
+ const ids=[...SAVES];if(!ids.length)return `<h1>Saved</h1>`+empty('Nothing saved yet. Tap Save on a project or part.');
+ const [po,li]=await Promise.all([sb.from('posts').select('*').in('id',ids),sb.from('listings').select('*').in('id',ids)]);
+ await loadProfiles([...(po.data||[]).map(p=>p.author),...(li.data||[]).map(l=>l.seller)]);
+ return `<h1>Saved</h1><p class="small mute">Private to you.</p><h2>Builds and posts</h2>${(po.data||[]).length?`<div class="grid">${po.data.map(p=>postCard(p)).join('')}</div>`:'<p class="mute">None.</p>'}<h2 style="margin-top:16px">Parts</h2>${(li.data||[]).length?`<div class="grid">${li.data.map(listingCard).join('')}</div>`:'<p class="mute">None.</p>'}`;
+};
+
+V.inbox=async()=>{
+ if(!signedIn())return `<h1>Inbox</h1>`+empty('Sign in to see your messages.','<a class="btn pri" href="#signin">Sign in</a>');
+ const {data}=await sb.from('dms').select('*').or(`sender.eq.${ME.id},recipient.eq.${ME.id}`).order('created_at',{ascending:false}).limit(500);
+ const msgs=(data||[]).filter(d=>!BLOCKS.has(d.sender)&&!BLOCKS.has(d.recipient));
+ const other=d=>d.sender===ME.id?d.recipient:d.sender;const convs=[...new Set(msgs.map(other))];
+ const open=tab.conv&&(convs.includes(tab.conv)||tab.conv)||convs[0];await loadProfiles(convs.concat(open?[open]:[]));
+ const thread=msgs.filter(d=>other(d)===open).reverse();
+ const sub=sb.channel('dm-'+ME.id+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'INSERT',schema:'public',table:'dms',filter:'recipient=eq.'+ME.id},()=>soft()).subscribe();cleanups.push(()=>sb.removeChannel(sub));
+ return `<h1>Inbox</h1><div class="side" style="grid-template-columns:260px minmax(0,1fr)"><div class="list">${convs.map(c=>`<button style="width:100%;justify-content:flex-start" data-act="conv" data-id="${c}" aria-pressed="${c===open}">@${esc(P[c]?.handle||'member')}</button>`).join('')||'<p class="mute">No conversations yet.</p>'}</div>
+ <div>${open?`<div class="card"><h2 style="font-size:18px">${who(open)}</h2><div class="list" style="max-height:50vh;overflow:auto">${thread.map(d=>`<div style="text-align:${d.sender===ME.id?'right':'left'}"><div class="small mute">${d.sender===ME.id?'You':'@'+esc(P[d.sender]?.handle||'')} · ${ago(d.created_at)}</div><div style="display:inline-block;background:${d.sender===ME.id?'var(--tealbg)':'var(--panel)'};padding:8px 12px;border-radius:10px;white-space:pre-line;text-align:left;max-width:90%;overflow-wrap:anywhere">${esc(d.body)}</div></div>`).join('')||'<p class="mute">Start the conversation.</p>'}</div>
+ <form data-form="dm" data-to="${open}" style="margin-top:10px"><label for="dmt" class="sr">Message</label><textarea id="dmt" name="t" required maxlength="2000" placeholder="Write a message">${esc(tab.dmDraft||'')}</textarea><p class="small mute">Private between you two. Never share passwords or bank details. Report anyone who asks you to pay outside an agreed deal.</p><div class="row"><button class="pri">Send</button><button type="button" class="sm" data-act="report" data-kind="profile" data-id="${open}">Report</button><button type="button" class="sm" data-act="block" data-id="${open}">Block</button></div></form></div>`:empty('Open a profile or listing and tap Message to start a conversation.')}</div></div>`;
+};
+
+V.settings=async()=>{
+ return `<h1>Settings</h1><div class="card"><h2 style="font-size:18px">Delivery region</h2><label for="reg">Show availability for</label><select id="reg" style="max-width:320px">${REGIONS.filter(r=>r[0]!=='WW').map(([k,v])=>`<option value="${k}" ${myRegion()===k?'selected':''}>${v}</option>`).join('')}</select><p class="small mute">Prices are in US dollars during the beta.</p></div>
+ ${signedIn()?`<div class="card" style="margin-top:12px"><h2 style="font-size:18px">Profile and privacy</h2><p>Visibility, who can message you and interests are on <a href="#me">your profile</a> under “Edit profile and privacy”.</p></div>
+ <div class="card" style="margin-top:12px"><h2 style="font-size:18px">Export my data</h2><button data-act="export">Prepare my data</button><textarea id="exp" readonly style="display:none;margin-top:8px;min-height:160px" aria-label="Your data"></textarea><button class="sm" id="expcopy" style="display:none;margin-top:6px" data-act="copyexp">Copy</button></div>
+ <div class="card" style="margin-top:12px"><h2 style="font-size:18px">Delete account</h2><p class="small">Deletes your account, profile, posts, listings, questions, answers and messages. This cannot be undone.</p><button class="danger" data-act="delacct">Delete my account</button></div>`:''}`;
+};
+
+V.admin=async()=>{
+ if(!isMod())return `<h1>Moderation</h1><div class="note err">Restricted to moderators.</div>`;
+ const t=tab.admin||'Reports';const head=`<h1>Moderation</h1>${tabs('admin',['Reports','Listings in review','Audit log'],t)}`;
+ if(t==='Listings in review'){const {data}=await sb.from('listings').select('*').eq('status','review').order('created_at');await loadProfiles((data||[]).map(l=>l.seller));
+  return head+((data||[]).map(l=>`<div class="card" style="margin-bottom:8px"><a href="#item-${l.id}"><b>${esc(l.title)}</b></a> by ${who(l.seller)} <span class="tag a">${esc(l.review_reason||'Review')}</span><p class="small">${esc((l.description||'').slice(0,400))}</p><div class="row"><button class="sm pri" data-act="approvel" data-id="${l.id}">Approve</button><button class="sm danger" data-act="removel" data-id="${l.id}">Remove</button></div></div>`).join('')||empty('Nothing waiting.'))}
+ if(t==='Audit log'){const {data}=await sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(200);await loadProfiles((data||[]).map(a=>a.actor));
+  return head+`<div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Ref</th></tr></thead><tbody>${(data||[]).map(a=>`<tr><td>${new Date(a.created_at).toLocaleString()}</td><td>${who(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.ref)}</td></tr>`).join('')||'<tr><td colspan="4">Empty</td></tr>'}</tbody></table></div>`}
+ const {data}=await sb.from('reports').select('*').order('created_at',{ascending:false}).limit(200);await loadProfiles((data||[]).map(r=>r.reporter));
+ return head+((data||[]).map(r=>`<div class="card" style="margin-bottom:8px"><b>${esc(r.reason)}</b> · ${esc(r.target_type)} · by ${who(r.reporter)} · ${ago(r.created_at)} <span class="tag ${r.status==='open'?'a':'t'}">${esc(r.status)}</span>${r.details?`<p class="small">${esc(r.details)}</p>`:''}<p class="small">${targetLink(r)}</p>${r.status==='open'?`<div class="row"><button class="sm danger" data-act="resolve" data-id="${r.id}" data-v="removed">Hide content</button><button class="sm" data-act="resolve" data-id="${r.id}" data-v="no action">No action</button></div>`:''}</div>`).join('')||empty('No reports. All quiet.'));
+};
+function targetLink(r){const m={post:'post-',listing:'item-',question:'question-',request:'request-'};return m[r.target_type]?`<a href="#${m[r.target_type]}${esc(r.target_id)}">Open reported ${esc(r.target_type)}</a>`:`Target id: ${esc(r.target_id)}`}
+
+V.about=async()=>`<h1>About Project Bench</h1><p style="max-width:70ch">Project Bench is a community for people who make things — engineering students first, plus hobbyists, inventors and small makers. Share a build with its parts list, ask exact technical questions, find the part you're missing, or post a sketch and get quotes from makers who own printers.</p>
+ <div class="grid" style="margin-top:14px">${[['1 · Share','Post a photo or a project with its parts and cost. No tutorial needed.'],['2 · Ask','Ask in a Hub. Builders answer, and you accept the answer that solved it.'],['3 · Find','Search exact part numbers and sizes. Compare specs side by side.'],['4 · Get it made','Describe a part or upload a sketch. Compare quotes and pick a maker.']].map(([h,p])=>`<div class="card"><h3>${h}</h3><p class="small">${p}</p></div>`).join('')}</div>
+ <p class="note" style="margin-top:14px">During the community beta, checkout is closed. Buyers and sellers arrange payment and delivery directly, at their own risk. Project Bench does not hold money or guarantee transactions.</p>`;
+V.help=async()=>`<h1>Help</h1><div class="grid">${[['Buying','Checkout is not open yet. Message the seller to agree on price, payment and delivery. Never pay someone you don’t trust, and never share bank logins.'],['Selling','List exact models and sizes. Ship only to regions you list. Commission will apply only when checkout opens.'],['Custom work','Describe a part, compare quotes and accept one. Editing your request makes older quotes out of date.'],['Safety','Use Report on anything unsafe. Medical, patient-use and safety-critical items are not allowed.'],['Copyright','Only list designs you have the right to sell. Report infringing designs with Report.'],['Privacy','Make your profile private and limit who can message you on your profile.']].map(([h,p])=>`<div class="card"><h3>${h}</h3><p class="small">${p}</p></div>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><h2>Report a concern</h2><button data-act="report" data-kind="general" data-id="help">Report a concern</button><p class="small mute">Urgent danger? Contact local emergency services first (911 in the US).</p></div>`;
+V.policies=async()=>`<h1>Community guidelines and terms</h1><p class="note">Beta terms. A lawyer has not reviewed these yet, and they may change before full launch.</p>
+ ${[['Who can join','Adults 18 and older. One person per account. Usernames can be nicknames.'],['Be useful and kind','Be specific, cite evidence, say when you are guessing. No harassment, hate, spam or threats.'],['Keep personal details private','Don’t post addresses, phone numbers or anyone else’s private information.'],['What you can sell','Electronics, 3D-printing supplies, printed and mechanical parts, kits, design files and making services. Not allowed: weapons or weapon parts, recalled or stolen goods, counterfeits, hazardous materials, and anything for medical, patient-worn or safety-critical use.'],['Sellers are independent','Project Bench does not make, stock, inspect or guarantee items. Sellers are responsible for accurate descriptions and lawful sales. During the beta, payment and delivery are agreed between members directly.'],['Your content','You keep ownership of what you post. You let Project Bench show it on the site. Public posts are visible to anyone. Only post designs and photos you have the right to share.'],['Moderation','Moderators can hide content and suspend accounts that break these rules. Use Report to flag problems.'],['Privacy','We store your email, profile and what you post. We do not sell data or show ads. You can export your data and delete your account in Settings.'],['Fees','No subscriptions or listing fees. When checkout opens, sellers will pay a commission of 3–5% of the item price, shown before they accept any order.']].map(([h,p])=>`<div class="card" style="margin-bottom:10px"><h2 style="font-size:18px">${h}</h2><p>${p}</p></div>`).join('')}`;
+function notFound(){return `<h1>Not found</h1><p>That page doesn't exist, was removed, or isn't visible to you. <a href="#home">Go home</a></p>`}
+
+/* ===== router ===== */
+function route(){const h=decodeURIComponent((location.hash||'#home').slice(1));const m=h.match(/^(item|post|request|hub|question|u)-(.+)$/);return m?[m[1],m[2]]:[h||'home']}
+let token=0,lastKey='';
+async function render(keep){
+ cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];
+ const [name,arg]=route();const my=++token;const v=V[name]||(async()=>notFound());
+ if(!keep)$('#main').innerHTML='<p class="mute">Loading…</p>';
+ let html;try{html=await v(arg)}catch(e){console.error(e);html=`<div class="note err">${esc(friendly(e.message||''))||'Could not load this page.'} <button data-act="retry">Retry</button></div>`}
+ if(my!==token)return;
+ $('#main').innerHTML=html;
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('#menav').textContent=signedIn()?'@'+ME.profile.handle:'Sign in';$('#menav2').textContent=signedIn()?'Profile':'Sign in';
+ const key=name+(arg||'');if(key!==lastKey&&!keep){window.scrollTo(0,0);lastKey=key}
+ const log=$('#chatlog');if(log)startChat(log.dataset.room);
+ document.title=(name==='home'?'':(document.querySelector('#main h1')?.textContent+' · '))+'Project Bench';
+}
+async function soft(){const y=window.scrollY;await render(true);window.scrollTo(0,y)}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+
+/* ===== actions ===== */
+async function toggleSave(type,id){
+ if(needSignIn('Sign in to save.'))return;
+ if(SAVES.has(id)){const {error}=await sb.from('saves').delete().eq('target_id',id);if(error)return fail(error);SAVES.delete(id);toast('Removed from saved')}
+ else{const {error}=await sb.from('saves').upsert({target_type:type,target_id:id},{onConflict:'user_id,target_type,target_id',ignoreDuplicates:true});if(error)return fail(error);SAVES.add(id);toast('Saved')}
+ soft();
+}
+function report(kind,id){
+ if(needSignIn('Sign in to report. You can also email the site owner.'))return;
+ dialog(`<h2>Report</h2><label for="rr">Reason</label><select id="rr">${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><label for="rd">Details (optional)</label><textarea id="rd" maxlength="2000"></textarea><p class="small mute">Moderators review reports. You can see the status of your reports here later.</p>`,async()=>{
+  const {error}=await sb.from('reports').insert({target_type:kind,target_id:String(id),reason:$('#rr').value,details:$('#rd').value||null});if(error){fail(error);return false}toast('Report sent. Thank you.')},'Send report');
+}
+function dmDialog(to,about){
+ if(needSignIn('Sign in to message.'))return;if(to===ME.id)return;
+ dialog(`<h2>Message @${esc(P[to]?.handle||'member')}</h2><label for="dmq">Message</label><textarea id="dmq" maxlength="2000">${about?esc('Hi! About '+about+': '):''}</textarea><p class="small mute">Private. Never share passwords or bank logins.</p>`,async()=>{
+  const body=$('#dmq').value.trim();if(!body){toast('Write a message first.');return false}
+  const {error}=await sb.from('dms').insert({recipient:to,body});if(error){toast(/row-level/.test(error.message)?'This member is not accepting messages from you.':friendly(error.message));return false}
+  toast('Sent. Continue in your Inbox.')},'Send');
+}
+function calcQuote(form){
+ const g=n=>parseFloat(form.querySelector(`[name=c_${n}]`)?.value)||0;const qty=parseInt(form.dataset.qty)||1;
+ const mat=g('grams')*qty*(1+g('scrap')/100)*g('kgprice')/1000,mach=g('hours')*g('rate');const cost=mat+mach+g('labor')+g('setup')+g('pack');
+ const price=cost*(1+g('markup')/100);const out=form.querySelector('[data-out]');if(!out)return;
+ if(!cost){out.textContent='Fill in what you know.';return}
+ out.textContent=`Cost ${money(Math.round(cost*100))} (material ${money(Math.round(mat*100))}, machine ${money(Math.round(mach*100))}). Suggested ${money(Math.round(price*100))} total → ${money(Math.round(price*100/qty))} per part. Margin ${((price-cost)/price*100).toFixed(0)}%.`;
+ const unit=form.querySelector('[name=unit]');if(unit&&!unit.dataset.touched)unit.value=(price/qty).toFixed(2);
+}
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.type==='checkbox')return;const a=b.dataset.act,id=b.dataset.id;
+ try{switch(a){
+  case 'tab':tab[b.dataset.k]=b.dataset.v;if(b.dataset.k==='u'||b.dataset.k==='hub'||b.dataset.k==='community'||b.dataset.k==='make')soft();else soft();break;
+  case 'tabnav':tab[b.dataset.k]=b.dataset.v;if(location.hash==='#'+b.getAttribute('href').slice(1)){e.preventDefault();render()}break;
+  case 'askin':tab.create='Ask a question';tab.askHub=b.dataset.hub;break;
+  case 'retry':render();break;
+  case 'save':toggleSave(b.dataset.type,id);break;
+  case 'share':{const url=location.href.split('#')[0]+'#'+b.dataset.h;try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(er){dialog(`<h2>Share</h2><input readonly value="${esc(url)}" onclick="this.select()">`)}break}
+  case 'interest':{const l=ls.get('interests',[]);const v=b.dataset.v;const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);ls.set('interests',l);if(!tab.home)tab.home='For you';soft();break}
+  case 'resetint':ls.set('interests',[]);soft();break;
+  case 'try':tab.q=b.textContent;tab.search='All';go('search');break;
+  case 'refine':tab.q=tab.q.replace(/motor/i,b.dataset.v);soft();break;
+  case 'clearhist':ls.set('recent',[]);soft();break;
+  case 'shopf':tab.shopf[b.dataset.k]=b.dataset.v;soft();break;
+  case 'clearf':tab.shopf={dept:'',kind:'',avail:false,ships:false,cond:'',sort:'new'};soft();break;
+  case 'cmprm':ls.set('compare',ls.get('compare',[]).filter(x=>x!==id));soft();break;
+  case 'only':{tab.only=tab.only||{};tab.only[b.dataset.p]=tab.only[b.dataset.p]===id?null:id;soft();break}
+  case 'copylist':{const {data:p}=await sb.from('posts').select('*').eq('id',b.dataset.p).single();const c=calcParts(p,tab.ownedCache?.owned||{},tab.only?.[p.id]);const txt=c.rows.filter(r=>r.active&&r.need>0).map(r=>`${r.need} × ${r.name}${r.unit_cents!=null?' — '+money(r.unit_cents)+' each':' — price unknown'}`).join('\n')+`\nRemaining: ${money(c.rem)}${c.remMissing?' + '+c.remMissing+' unpriced':''}`;try{await navigator.clipboard.writeText(txt);toast('Shopping list copied')}catch(er){dialog(`<h2>Your list</h2><textarea readonly style="min-height:160px">${esc(txt)}</textarea>`)}break}
+  case 'findparts':{e.preventDefault();const {data:p}=await sb.from('posts').select('parts').eq('id',b.dataset.p).single();tab.q=(p.parts||[]).map(x=>x.name).slice(0,1).join(' ');go('search');break}
+  case 'variation':tab.refProject=b.dataset.ref;tab.make='Describe a part';break;
+  case 'addpart':$('#plines').insertAdjacentHTML('beforeend',partRow());break;
+  case 'rmpart':b.closest('tr').remove();break;
+  case 'delpost':dialog('<h2>Delete this post?</h2><p>This cannot be undone.</p>',async()=>{const {error}=await sb.from('posts').delete().eq('id',id);if(error){fail(error);return false}toast('Deleted');go('home')},'Delete');break;
+  case 'stock0':{const {data:l}=await sb.from('listings').select('stock').eq('id',id).single();const {error}=await sb.from('listings').update({stock:l.stock===0?null:0}).eq('id',id);if(error)return fail(error);soft();break}
+  case 'dellisting':dialog('<h2>Delete this listing?</h2><p>This cannot be undone.</p>',async()=>{const {error}=await sb.from('listings').delete().eq('id',id);if(error){fail(error);return false}toast('Listing deleted');go('shop')},'Delete');break;
+  case 'dm':dmDialog(id,b.dataset.about);break;
+  case 'conv':tab.conv=id;soft();break;
+  case 'report':report(b.dataset.kind,id);break;
+  case 'block':{if(needSignIn())return;if(BLOCKS.has(id)){await sb.from('blocks').delete().eq('blocked',id);BLOCKS.delete(id);toast('Unblocked');soft()}else dialog(`<h2>Block @${esc(P[id]?.handle||'member')}?</h2><p>They can't message you or quote on your requests, and you won't see their posts or chat messages.</p>`,async()=>{const {error}=await sb.from('blocks').insert({blocked:id});if(error){fail(error);return false}BLOCKS.add(id);await sb.from('follows').delete().eq('followee',id);FOLLOWS.delete(id);toast('Blocked');soft()},'Block');break}
+  case 'follow':{if(needSignIn())return;if(FOLLOWS.has(id)){await sb.from('follows').delete().eq('followee',id);FOLLOWS.delete(id)}else{const {error}=await sb.from('follows').insert({followee:id});if(error)return fail(error);FOLLOWS.add(id)}soft();break}
+  case 'helpful':{if(needSignIn())return;if(b.getAttribute('aria-pressed')==='true'){await sb.from('helpful').delete().eq('answer_id',id).eq('user_id',ME.id)}else{const {error}=await sb.from('helpful').upsert({answer_id:id},{onConflict:'answer_id,user_id',ignoreDuplicates:true});if(error)return fail(error)}soft();break}
+  case 'acceptans':{const {error}=await sb.from('questions').update({accepted:id,status:'Solved'}).eq('id',b.dataset.q);if(error)return fail(error);toast('Answer accepted. Thanks for closing the loop.');soft();break}
+  case 'qstatus':{const patch={status:b.dataset.v};if(b.dataset.v==='Open')patch.accepted=null;const {error}=await sb.from('questions').update(patch).eq('id',id);if(error)return fail(error);soft();break}
+  case 'delans':dialog('<h2>Remove this reply?</h2>',async()=>{const q=isMod()?sb.from('answers').update({hidden:true}).eq('id',id):sb.from('answers').delete().eq('id',id);const {error}=await q;if(error){fail(error);return false}soft()},'Remove');break;
+  case 'delq':dialog('<h2>Delete this question?</h2><p>Replies are deleted too.</p>',async()=>{const {error}=await sb.from('questions').delete().eq('id',id);if(error){fail(error);return false}go('community')},'Delete');break;
+  case 'hidemsg':{const {error}=await sb.from('messages').update({hidden:true}).eq('id',id);if(error)return fail(error);await sb.from('audit_log').insert({action:'hid chat message',ref:id});chatMsgs=chatMsgs.filter(m=>m.id!==id);drawChat();break}
+  case 'reconnect':render(true);break;
+  case 'editreq':{const {data:r}=await sb.from('requests').select('*').eq('id',id).single();dialog(`<h2>Edit request</h2><label for="ek">Known dimensions</label><textarea id="ek">${esc(r.known||'')}</textarea><label for="eq">Quantity</label><input id="eq" value="${esc(r.qty||'')}"><label for="em">Material</label><input id="em" value="${esc(r.material||'')}"><label for="eb">Budget</label><input id="eb" value="${esc(r.budget||'')}"><p class="small mute">Saving creates revision ${r.rev+1}. Existing quotes go out of date and makers need to quote again.</p>`,async()=>{const {error}=await sb.from('requests').update({known:$('#ek').value,qty:$('#eq').value,material:$('#em').value,budget:$('#eb').value}).eq('id',id);if(error){fail(error);return false}toast('New revision saved.');soft()},'Save new revision');break}
+  case 'closereq':dialog('<h2>Close this request?</h2><p>Makers can no longer quote.</p>',async()=>{const {error}=await sb.from('requests').update({status:'closed'}).eq('id',id);if(error){fail(error);return false}soft()},'Close request');break;
+  case 'accept':dialog('<h2>Accept this quote?</h2><p>The other quotes will be declined. You and the maker then arrange payment and delivery by message — checkout is not open yet, so only pay someone you trust.</p>',async()=>{const {error}=await sb.rpc('accept_quote',{qid:id});if(error){toast(error.message);soft();return}toast('Quote accepted. Message the maker to arrange the details.');soft()},'Accept quote');break;
+  case 'decline':{const {error}=await sb.from('quotes').update({status:'declined'}).eq('id',id);if(error)return fail(error);soft();break}
+  case 'withdraw':{const {error}=await sb.from('quotes').update({status:'withdrawn'}).eq('id',id);if(error)return fail(error);soft();break}
+  case 'resolve':{const {data:r}=await sb.from('reports').select('*').eq('id',id).single();if(b.dataset.v==='removed'){const t={post:'posts',question:'questions',answer:'answers',message:'messages'}[r.target_type];if(t)await sb.from(t).update({hidden:true}).eq('id',r.target_id);if(r.target_type==='listing')await sb.from('listings').update({status:'removed'}).eq('id',r.target_id)}
+   const {error}=await sb.from('reports').update({status:b.dataset.v}).eq('id',id);if(error)return fail(error);soft();break}
+  case 'approvel':{const {error}=await sb.from('listings').update({status:'active',review_reason:null}).eq('id',id);if(error)return fail(error);await sb.from('audit_log').insert({action:'approved listing',ref:id});soft();break}
+  case 'removel':{const {error}=await sb.from('listings').update({status:'removed'}).eq('id',id);if(error)return fail(error);await sb.from('audit_log').insert({action:'removed listing',ref:id});soft();break}
+  case 'export':{const tables=[['profile','profiles','id'],['details','profile_details','id'],['posts','posts','author'],['listings','listings','seller'],['questions','questions','author'],['answers','answers','author'],['requests','requests','author'],['quotes','quotes','maker'],['messages_sent','dms','sender'],['messages_received','dms','recipient'],['chat','messages','author'],['saves','saves','user_id'],['reports','reports','reporter']];
+   const out={email:ME.email,exported:new Date().toString()};for(const [k,t,c] of tables){const {data}=await sb.from(t).select('*').eq(c,ME.id);out[k]=data||[]}
+   const ta=$('#exp');ta.value=JSON.stringify(out,null,2);ta.style.display='block';$('#expcopy').style.display='inline-flex';break}
+  case 'copyexp':try{await navigator.clipboard.writeText($('#exp').value);toast('Copied')}catch(er){$('#exp').select()}break;
+  case 'delacct':dialog('<h2>Delete your account?</h2><p>This permanently deletes your account and everything you posted. It cannot be undone.</p><label for="dc">Type DELETE to confirm</label><input id="dc" autocomplete="off">',async()=>{if($('#dc').value!=='DELETE'){toast('Type DELETE to confirm.');return false}const {error}=await sb.rpc('delete_my_account');if(error){fail(error);return false}await sb.auth.signOut();ME=null;toast('Your account was deleted.');go('home')},'Delete forever');break;
+  case 'signout':await sb.auth.signOut();ME=null;P={};toast('Signed out');go('home');break;
+  case 'forgot':{const email=$('#si_e')?.value;if(!email){toast('Type your email above first.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});if(error)return fail(error);toast('If that email has an account, a reset link is on its way.');break}
+ }}catch(er){fail(er)}
+});
+
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.cmp){let c=ls.get('compare',[]);if(t.checked){if(c.length>=4){t.checked=false;toast('Compare up to four items.');return}c.push(t.dataset.cmp)}else c=c.filter(x=>x!==t.dataset.cmp);ls.set('compare',c);return}
+ if(t.dataset.own!=null||t.dataset.own1!=null){if(needSignIn())return;const line=t.dataset.own??t.dataset.own1;const max=+t.dataset.max;const qty=t.type==='checkbox'?(t.checked?max:0):Math.max(0,Math.min(max,parseInt(t.value)||0));const post=tab.ownedCache.post;
+  const {error}=await sb.from('project_owned').upsert({post_id:post,line_id:line,qty},{onConflict:'user_id,post_id,line_id'});if(error)return fail(error);tab.ownedCache.owned[line]=qty;
+  const {data:p}=await sb.from('posts').select('*').eq('id',post).single();$('#parts').innerHTML=partsView(p,tab.ownedCache.owned);return}
+ if(t.dataset.shopc){tab.shopf[t.dataset.shopc]=t.checked;tab.shopOpen=true;soft();return}
+ if(t.id==='fkind'){tab.shopf.kind=t.value;tab.shopOpen=true;soft();return}
+ if(t.id==='fcond'){tab.shopf.cond=t.value;tab.shopOpen=true;soft();return}
+ if(t.id==='fsort'){tab.shopf.sort=t.value;tab.shopOpen=true;soft();return}
+ if(t.id==='projonly'){ls.set('projectsOnly',t.checked);soft();return}
+ if(t.id==='onlyreq'){tab.onlyReq=t.checked;soft();return}
+ if(t.dataset.req){tab.req[t.dataset.req]=t.value.trim();soft();return}
+ if(t.id==='reg'){ls.set('region',t.value);toast('Showing availability for '+regionName(t.value));return}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.hasAttribute('data-calc'))calcQuote(t.closest('form'));if(t.name==='unit')t.dataset.touched='1';
+ if(t.id==='chatin')ls.set('chatDraft',t.value);if(t.id==='pc')ls.set('draft.post',t.value);if(t.id==='pjc')ls.set('draft.project',t.value);if(t.id==='dmt')tab.dmDraft=t.value;
+});
+
+let busy=false;
+document.addEventListener('submit',async e=>{
+ const f=e.target;e.preventDefault();
+ if(f.id==='hsearch'||f.id==='sform'||f.id==='whatform'){const q=(f.querySelector('input').value||'').trim();if(!q)return;tab.q=q;tab.search='All';const r=ls.get('recent',[]).filter(x=>x!==q);r.unshift(q);ls.set('recent',r.slice(0,8));if(location.hash==='#search')soft();else go('search');return}
+ if(busy)return;busy=true;const btn=f.querySelector('button.pri,button:not([type])');if(btn)btn.disabled=true;
+ const fd=new FormData(f);const g=n=>String(fd.get(n)||'').trim();
+ try{switch(f.dataset.form){
+  case 'signin':{const {error}=await sb.auth.signInWithPassword({email:g('email'),password:fd.get('password')});if(error)throw new Error(/Invalid login/.test(error.message)?'Email or password is wrong.':/not confirmed/i.test(error.message)?'Please confirm your email first — check your inbox.':error.message);await refreshMe();go(ME.profile?'home':'welcome');break}
+  case 'join':{const {data,error}=await sb.auth.signUp({email:g('email'),password:fd.get('password'),options:{emailRedirectTo:location.href.split('#')[0]+'#welcome'}});if(error)throw error;
+   if(data.session){await refreshMe();go('welcome')}else{$('#main').innerHTML=`<div style="max-width:480px;margin:0 auto" class="card"><h1>Check your email</h1><p>We sent a confirmation link to <b>${esc(g('email'))}</b>. Open it on this device to finish joining. It can take a few minutes — check spam too.</p></div>`}break}
+  case 'welcome':{const handle=g('handle').toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(handle))throw new Error('Usernames are 3–20 lowercase letters, numbers or _.');
+   const {error}=await sb.from('profiles').insert({id:ME.id,handle,display_name:g('display_name')||null,adult_confirmed:!!fd.get('adult')});if(error)throw error;
+   await sb.from('profile_details').upsert({id:ME.id,interests:fd.getAll('interests')});ls.set('interests',fd.getAll('interests'));await refreshMe();toast('Welcome to Project Bench, @'+handle+'!');go('home');break}
+  case 'newpw':{const {error}=await sb.auth.updateUser({password:fd.get('password')});if(error)throw error;recovering=false;toast('Password updated.');go('home');break}
+  case 'profile':{const {error}=await sb.from('profiles').update({display_name:g('display_name')||null,privacy:g('privacy'),contact:g('contact'),pinned:g('pinned')}).eq('id',ME.id);if(error)throw error;
+   const {error:e2}=await sb.from('profile_details').upsert({id:ME.id,bio:g('bio')||null,interests:fd.getAll('interests')});if(e2)throw e2;P[ME.id]=null;await refreshMe();toast('Profile saved');soft();break}
+  case 'post':{if(needSignIn())break;const file=f.querySelector('input[type=file]').files[0];const image_path=file?await upload('images',file):null;
+   const kind=f.dataset.kind;let parts=null;
+   if(kind==='project'){parts=[...f.querySelectorAll('#plines tr')].map((tr,i)=>{const v=n=>tr.querySelector(`[name=${n}]`).value.trim();return {id:'l'+i,name:v('p_name'),qty:Math.max(1,parseInt(v('p_qty'))||1),unit_cents:v('p_unit')===''?null:cents(v('p_unit')),pack:Math.max(1,parseInt(v('p_pack'))||1),url:/^https:\/\//.test(v('p_url'))?v('p_url'):null}}).filter(x=>x.name)}
+   const {data,error}=await sb.from('posts').insert({kind,title:g('title')||null,caption:g('caption'),tags:fd.getAll('tags'),image_path,parts:parts&&parts.length?parts:null}).select().single();if(error)throw error;
+   ls.set('draft.'+kind,'');toast('Posted!');go('post-'+data.id);break}
+  case 'question':{if(needSignIn())break;const row={title:g('title'),hub:g('hub')};['building','happened','expected','part','tried'].forEach(k=>row[k]=g(k)||null);
+   const {data,error}=await sb.from('questions').insert(row).select().single();if(error)throw error;toast('Question posted publicly.');go('question-'+data.id);break}
+  case 'itemq':{if(needSignIn())break;const {error}=await sb.from('questions').insert({title:g('t'),hub:'ask-a-builder',listing_id:f.dataset.id});if(error)throw error;toast('Question posted');soft();break}
+  case 'answer':{if(needSignIn())break;const {error}=await sb.from('answers').insert({question_id:f.dataset.id,body:g('t')});if(error)throw error;
+   const {data:q}=await sb.from('questions').select('author,status').eq('id',f.dataset.id).single();
+   toast('Reply posted publicly.');soft();break}
+  case 'context':{const {data:q}=await sb.from('questions').select('context').eq('id',f.dataset.id).single();const {error}=await sb.from('questions').update({context:[...(q.context||[]),g('t')],status:'Open'}).eq('id',f.dataset.id);if(error)throw error;soft();break}
+  case 'listing':{if(needSignIn())break;const specs={};g('specs').split('\n').forEach(line=>{const i=line.indexOf(':');if(i>0){const k=line.slice(0,i).trim().slice(0,60),v=line.slice(i+1).trim().slice(0,200);if(k&&v)specs[k]=v}});
+   const file=f.querySelector('input[type=file]').files[0];const image_path=file?await upload('images',file):null;
+   const row={title:g('title'),dept:g('dept'),kind:g('kind'),condition:g('condition'),price_cents:cents(g('price')),pack:Math.max(1,parseInt(g('pack'))||1),stock:g('stock')===''?null:Math.max(0,parseInt(g('stock'))),part_no:g('part_no')||null,description:g('description')||null,specs,license:g('license')||null,ships_to:fd.getAll('ships'),image_path};
+   if(row.price_cents==null)throw new Error('Please enter a price.');
+   const {data,error}=await sb.from('listings').insert(row).select().single();if(error)throw error;
+   toast(data.status==='review'?'Sent to moderator review: it mentions medical, safety-critical or prohibited use.':'Listing published.');go('item-'+data.id);break}
+  case 'request':{if(needSignIn())break;const file=f.querySelector('input[type=file]').files[0];
+   const row={title:g('title'),use_case:g('use_case')||null,reference:g('reference')||null,known:g('known')||"I don't know yet",qty:g('qty')||'1',material:g('material'),deadline:g('deadline')||"I don't know yet",budget:g('budget')||"I don't know yet",region:g('region')||null,design_help:g('design_help'),visibility:g('visibility'),file_vis:g('file_vis')};
+   busy=false;if(btn)btn.disabled=false;
+   dialog(`<h2>Review your request</h2><dl class="kv">${[['Part',row.title],['Use',row.use_case],['Known',row.known],['Qty',row.qty],['Material',row.material],['Deadline',row.deadline],['Budget',row.budget],['Region',row.region],['Visibility',row.visibility],['Sketch',file?file.name+' — '+{me:'only me',makers:'signed-in members',public:'anyone'}[row.file_vis]:'none']].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v||'—')}</dd>`).join('')}</dl>`,async()=>{
+    try{row.file_path=file?await upload('sketches',file):null;const {data,error}=await sb.from('requests').insert(row).select().single();if(error)throw error;toast('Published. Makers can now quote.');go('request-'+data.id)}catch(er){fail(er);return false}},'Publish request');return}
+  case 'quote':{if(needSignIn())break;const ship=g('ship');
+   const row={request_id:f.dataset.id,rev:+f.dataset.rev,unit_cents:cents(g('unit')),qty:Math.max(1,parseInt(g('qty'))||1),design_cents:cents(g('design'))||0,ship_cents:ship===''?null:cents(ship),material:g('material')||null,lead_time:g('lead_time')||null,files_included:!!fd.get('files'),license:g('license')||null,notes:g('notes')||null};
+   const {error}=await sb.from('quotes').insert(row);if(error)throw new Error(/row-level/.test(error.message)?'This request changed or closed. Reload and check the latest revision.':error.message);toast('Quote sent.');soft();break}
+  case 'chat':{if(needSignIn())break;const body=g('t');if(!body)break;const {data,error}=await sb.from('messages').insert({room:f.dataset.room,body}).select().single();if(error)throw error;
+   ls.set('chatDraft','');f.querySelector('input').value='';if(!chatMsgs.some(m=>m.id===data.id)){chatMsgs.push(data);drawChat()}break}
+  case 'dm':{const {error}=await sb.from('dms').insert({recipient:f.dataset.to,body:g('t')});if(error)throw new Error(/row-level/.test(error.message)?'This member is not accepting messages from you.':error.message);tab.dmDraft='';soft();break}
+ }}catch(er){fail(er)}finally{busy=false;if(btn)btn.disabled=false}
+});
+
+/* ===== boot ===== */
+sb.auth.onAuthStateChange(async(ev)=>{
+ if(ev==='PASSWORD_RECOVERY'){recovering=true;location.hash='reset';return}
+ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED'){await refreshMe();if(ev==='SIGNED_IN'&&ME&&!ME.profile&&location.hash!=='#welcome')go('welcome');else soft()}
+});
+addEventListener('hashchange',()=>render());
+addEventListener('online',()=>toast('Back online.'));addEventListener('offline',()=>toast('You are offline. Drafts are kept on this device.'));
+(async()=>{await refreshMe();if(ME&&!ME.profile&&!/welcome|reset/.test(location.hash))location.hash='welcome';render()})();
+}
+</script>
+</body>
+</html>
