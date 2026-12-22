@@ -203,7 +203,9 @@ footer{background:#0f1216;color:#a4adb9;border:0;padding:44px 0 34px;margin-top:
 #intro .word{overflow:hidden;margin-top:18px;text-align:center}#intro .word span{display:block;font-weight:780;font-stretch:112%;letter-spacing:-.03em;font-size:clamp(30px,8vw,46px);line-height:1.15;animation:rise .5s .95s cubic-bezier(.2,.8,.2,1) both}
 #intro .tag2{margin-top:4px}#intro .tag2 span{font-size:clamp(17px,4.6vw,22px);font-weight:560;font-stretch:100%;letter-spacing:-.01em;line-height:1.4;animation-delay:1.2s}
 details.more{margin-top:14px}details.more>.cols:first-of-type{margin-top:0}
-@media(prefers-reduced-motion:reduce){.bot *{animation:none!important}}</style>
+@media(prefers-reduced-motion:reduce){.bot *{animation:none!important}}
+.hello .bot{width:64px;height:64px;display:block;margin:0 auto 12px}.hello h2{text-align:center;margin:0 0 4px}.hello h2+p{text-align:center;margin:0 0 14px}.hello h3{font-size:16px;margin:14px 0 4px}.hello ul{margin:0;padding-left:20px}.hello li{margin:3px 0}.hello button{margin-top:8px}
+</style>
 </head>
 <body>
 <div id="intro" role="presentation"><div><svg class="bot" viewBox="2 0 28 29" style="display:block;margin:0 auto" aria-hidden="true"><clipPath id="ci"><path d="M0-14h32v31.9H0z"/></clipPath><g clip-path="url(#ci)"><g class="hd"><path d="M16 6V3.6" stroke="#0f1216" stroke-width="1.5"/><circle class="ant" cx="16" cy="3.4" r="1.7" fill="#0f1216"/><rect x="6" y="5.6" width="20" height="18" rx="4.6" fill="#0f1216"/><g class="eyes"><path class="ge" d="M14.32 11.35L15.47 11.48L15.47 12.52L14.32 12.65L13.99 13.46L14.70 14.37L13.97 15.10L13.06 14.39L12.25 14.72L12.12 15.87L11.08 15.87L10.95 14.72L10.14 14.39L9.23 15.10L8.50 14.37L9.21 13.46L8.88 12.65L7.73 12.52L7.73 11.48L8.88 11.35L9.21 10.54L8.50 9.63L9.23 8.90L10.14 9.61L10.95 9.28L11.08 8.13L12.12 8.13L12.25 9.28L13.06 9.61L13.97 8.90L14.70 9.63L13.99 10.54ZM12.75 12a1.15 1.15 0 10-2.3 0a1.15 1.15 0 102.3 0Z" fill="#ffc400" fill-rule="evenodd"/><g class="ey"><circle cx="20.7" cy="12" r="2.9" fill="#fff"/><circle cx="20.7" cy="12" r="1.25" fill="#0f1216"/></g></g></g></g><path class="lg" d="M6.6 22.4h3.4V28H6.6zM22 22.4h3.4V28H22z" fill="#0f1216"/><rect class="tp" x="3" y="18.9" width="26" height="3.7" rx=".9" fill="#0f1216"/><g class="ha" fill="#0f1216" stroke="#ffc400" stroke-width=".9"><rect x="7.6" y="16.9" width="4.2" height="3.6" rx="1.7"/><rect x="20.2" y="16.9" width="4.2" height="3.6" rx="1.7"/></g></svg><div class="word"><span>Project Bench</span></div><div class="word tag2"><span>Make your own things.</span></div></div></div>
@@ -1218,7 +1220,7 @@ addEventListener('online',()=>toast('Back online.'));addEventListener('offline',
  const slow=setTimeout(()=>{if(!booted)$('#main').innerHTML='<p>Still connecting… If this takes long, check your internet and <button data-act="retry">try again</button>.</p>'},8000);
  try{await refreshMe()}catch(e){console.error(e)}
  await probe();await loadAlerts();watchAlerts();
- booted=true;clearTimeout(slow);services();
+ booted=true;clearTimeout(slow);services();setTimeout(hello,document.getElementById('intro')?2600:300);
  if(new URLSearchParams(location.search).get('paid')){history.replaceState(null,'',location.pathname+location.hash);tab.orders='Buying';setTimeout(()=>toast('Payment sent. Your order is below.'),300);setTimeout(()=>{if(route()[0]==='orders')soft()},4000)}
  if(/access_token|error_description|type=/.test(INIT_HASH)||/access_token|error_description/.test(location.hash)){
   const hp=new URLSearchParams(INIT_HASH.replace(/^#/,''));
@@ -1236,6 +1238,12 @@ document.addEventListener('invalid',e=>{const d=e.target.closest('details');if(d
 
 const GUESS=[['Printer supplies & spares',/filament|nozzle|hotend|printer/],['Printed parts',/3d.?print|printed/],['Motors & motion',/servo|motor|stepper|gearbox/],['Sensors & modules',/sensor|module|display|oled|lidar|camera/],['Wires & connectors',/wire|cable|connector|jumper|header/],['Kits & small builds',/robot|kit|drone|lamp|clock|speaker|controller|keyboard|car\b/],['Boards & kits',/arduino|esp ?32|esp8266|raspberry|board|pcb/],['Mechanical parts',/gear|bearing|screw|bolt|bracket|shaft|pulley/],['Digital designs',/\bstl\b|cad|\bfile\b|\bstep\b/]];
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='ldep')t.dataset.set='1';if(t.id!=='lt')return;const d=$('#ldep'),g=GUESS.find(x=>x[1].test(t.value.toLowerCase()));if(d&&!d.dataset.set&&g)d.value=g[0]});
+
+function hello(){if(signedIn()||ME||route()[0]!=='home'||ls.get('hello',0)||$('#dlg').open)return;if($('#intro'))return void setTimeout(hello,300);
+ const b=(h,l)=>`<h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ $('#dlgb').innerHTML=`<div class="hello">${document.querySelector('.logo .bot').outerHTML.replaceAll('cm1','cmh')}<h2>Welcome to Project Bench</h2><p>A place for people who make things.</p>${b('What you can do',['Show what you built.','Ask when you’re stuck.','Buy and sell parts and small builds, if you’re 18 or over.'])}${b('The rules, in short',['You must be 13 or older. Under 18, you need a parent’s permission.','Be kind and honest. Anyone can see public posts.','Sellers are independent, so deals are between you and them.','No ads, and we never sell your data.'])}<p class="small mute">Read the full <a href="#terms">Terms</a>, <a href="#privacy">Privacy policy</a> and <a href="#rules">Community rules</a>. You only agree to them if you join.</p><button class="pri wide" id="hj">Join free</button><button class="wide" id="hl">Look around first</button></div>`;
+ const d=$('#dlg'),end=()=>{ls.set('hello',1);d.close()};d.addEventListener('close',()=>ls.set('hello',1),{once:true});$('#hj').onclick=()=>{end();go('join')};$('#hl').onclick=end;d.querySelectorAll('.hello a').forEach(a=>a.addEventListener('click',end));
+ try{d.showModal();d.scrollTop=0;$('#hj').focus({preventScroll:true})}catch(e){}}
 }
 </script>
 </body>
